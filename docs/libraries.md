@@ -241,9 +241,6 @@ To add support for a new ISO element within Records:
 
 ### Adding new well known access permissions
 
-> [!WARNING]
-> This section is Work in Progress (WIP) and may not be complete/accurate.
-
 1. update the `lantern.lib.metadata_library.models.record.enums.MagicAccessFrameworkPermission` enum
 1. add a preset in `lantern.lib.metadata_library.models.record.presets.admin` (for administration metadata)
 1. add a preset in `lantern.lib.metadata_library.models.record.presets.constraints` (for discovery metadata)

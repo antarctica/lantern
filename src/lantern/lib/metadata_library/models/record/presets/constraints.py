@@ -27,6 +27,18 @@ MAGIC_TEAM = Constraint(
     statement="Closed Access (British Antarctic Survey, Mapping and Geographic Information Centre (MAGIC) staff only)",
 )
 
+AIR_UNIT_TEAM = Constraint(
+    type=ConstraintTypeCode.ACCESS,
+    restriction_code=ConstraintRestrictionCode.RESTRICTED,
+    statement="Closed Access (British Antarctic Survey, Air Unit staff only)",
+)
+
+FOM_TEAM = Constraint(
+    type=ConstraintTypeCode.ACCESS,
+    restriction_code=ConstraintRestrictionCode.RESTRICTED,
+    statement="Closed Access (British Antarctic Survey, Field Operations Managers (FOMs) only)",
+)
+
 # Licences
 
 OGL_V3 = Constraint(

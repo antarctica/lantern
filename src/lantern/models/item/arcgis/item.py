@@ -350,13 +350,13 @@ class ItemArcGis(ItemBase):
     @property
     def sharing_level(self) -> ArcGisSharingLevel:
         """ArcGIS sharing level based on item access level."""
-        access_level = super().admin_resource_access
-        if access_level == AccessLevel.OPEN_ACCESS:
+        access_levels = super().admin_resource_access
+        if access_levels == {AccessLevel.OPEN_ACCESS}:
             return ArcGisSharingLevel.EVERYONE
-        if access_level == AccessLevel.BAS_STAFF:
+        if access_levels == {AccessLevel.BAS_STAFF}:
             return ArcGisSharingLevel.ORG
 
-        # fail-safe
+        # fallback
         return ArcGisSharingLevel.PRIVATE
 
     @property

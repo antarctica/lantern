@@ -11,9 +11,21 @@ import inquirer
 from tasks._shared import dump_records, ensure_admin, init, parse_records, pick_local_record
 
 from lantern.lib.metadata_library.models.record.enums import ConstraintTypeCode, MagicAccessFrameworkPermission
-from lantern.lib.metadata_library.models.record.presets.admin import BAS_STAFF, MAGIC_TEAM, OPEN_ACCESS
+from lantern.lib.metadata_library.models.record.presets.admin import (
+    AIR_UNIT_TEAM,
+    BAS_STAFF,
+    FOM_TEAM,
+    MAGIC_TEAM,
+    OPEN_ACCESS,
+)
+from lantern.lib.metadata_library.models.record.presets.constraints import (
+    AIR_UNIT_TEAM as AIR_UNIT_TEAM_CONSTRAINT,
+)
 from lantern.lib.metadata_library.models.record.presets.constraints import (
     BAS_STAFF as BAS_STAFF_CONSTRAINT,
+)
+from lantern.lib.metadata_library.models.record.presets.constraints import (
+    FOM_TEAM as FOM_TEAM_CONSTRAINT,
 )
 from lantern.lib.metadata_library.models.record.presets.constraints import (
     MAGIC_TEAM as MAGIC_TEAM_CONSTRAINT,
@@ -21,7 +33,7 @@ from lantern.lib.metadata_library.models.record.presets.constraints import (
 from lantern.lib.metadata_library.models.record.presets.constraints import (
     OPEN_ACCESS as OPEN_ACCESS_CONSTRAINT,
 )
-from lantern.lib.metadata_library.models.record.utils.admin import set_admin
+from lantern.lib.metadata_library.models.record.utils.admin import framework_presets_to_permissions, set_admin
 
 if TYPE_CHECKING:
     import logging
@@ -37,6 +49,8 @@ ACCESS_PRESETS = [
     MagicAccessFrameworkPermission.OPEN_ACCESS,
     MagicAccessFrameworkPermission.BAS_STAFF,
     MagicAccessFrameworkPermission.MAGIC_TEAM,
+    MagicAccessFrameworkPermission.AIR_UNIT_TEAM,
+    MagicAccessFrameworkPermission.FOM_TEAM,
 ]
 
 
@@ -46,17 +60,17 @@ def _make_permission(preset: MagicAccessFrameworkPermission, comment: str | None
 
     If preset is None or special 'NONE' name is used, return None (no permission).
     """
-    permission = None
-    if preset == MagicAccessFrameworkPermission.MAGIC_TEAM:
-        permission = MAGIC_TEAM
-    elif preset == MagicAccessFrameworkPermission.BAS_STAFF:
-        permission = BAS_STAFF
-    elif preset == MagicAccessFrameworkPermission.OPEN_ACCESS:
-        permission = OPEN_ACCESS
+    permissions = framework_presets_to_permissions(presets={preset})
 
-    if not permission:
+    # get first permission
+    if len(permissions) < 1:
         msg = "No supported permission selected."
         raise RuntimeError(msg) from None
+    if len(permissions) > 1:
+        msg = "Multiple permissions selected."
+        raise RuntimeError(msg) from None
+    permission = permissions.pop()
+
     if permission and comment:
         permission.comment = comment
     return permission
@@ -94,7 +108,7 @@ def _get_cli_args() -> tuple[
         help="Force path to local record and resource/metadata access permissions to set.",
     )
     parser.add_argument(
-        "--constraints",
+        "--set-constraints",
         "-c",
         action="store_true",
         help="Update discovery access constraints to match administration access permissions.",
@@ -305,6 +319,8 @@ def _set_constraint(
         OPEN_ACCESS: OPEN_ACCESS_CONSTRAINT,
         BAS_STAFF: BAS_STAFF_CONSTRAINT,
         MAGIC_TEAM: MAGIC_TEAM_CONSTRAINT,
+        AIR_UNIT_TEAM: AIR_UNIT_TEAM_CONSTRAINT,
+        FOM_TEAM: FOM_TEAM_CONSTRAINT,
     }
     constraint = mapping[permission]
 

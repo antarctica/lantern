@@ -1,4 +1,5 @@
 {% import '_macros/common.html.j2' as com %}
+{% import '_macros/data_access.html.j2' as data_access %}
 {% import '_macros/_tabs/data.html.j2' as data_tab %}
 {% import '_macros/_tabs/extent.html.j2' as extent_tab %}
 {% import '_macros/_tabs/licence.html.j2' as licence_tab %}
@@ -23,15 +24,7 @@
             {{ data_tab.item(item) }}
           {% endfor %}
         </div>
-        <aside id="data-restricted-info" class="col-span-1">
-          {% if data.access_level == 'MAGIC_TEAM' %}
-            {{ data_tab.restricted_magic_team() }}
-          {% elif data.access_level == 'BAS_STAFF' %}
-            {{ data_tab.restricted_bas_staff() }}
-          {% else %}
-            {{ data_tab.restricted_unknown() }}
-          {% endif %}
-        </aside>
+        {{ data_access.restricted_access(data.access_levels) }}
       </div>
     {% else %}
         <div class="{{ classes }} grid grid-cols-1 gap-y-4 w-full lg:w-1/2 items-start">

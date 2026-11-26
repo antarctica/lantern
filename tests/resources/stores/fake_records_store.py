@@ -26,8 +26,13 @@ from tests.resources.records.item_cat_product_live import record as product_live
 from tests.resources.records.item_cat_product_map import record as product_map
 from tests.resources.records.item_cat_product_min import record as product_min_required
 from tests.resources.records.item_cat_product_open_min import record as product_open_min_required
+from tests.resources.records.item_cat_product_restricted_air_and_fom import (
+    record as product_restricted_air_unit_and_foms,
+)
+from tests.resources.records.item_cat_product_restricted_air_unit_team import record as product_restricted_air_unit_team
 from tests.resources.records.item_cat_product_restricted_bas_staff import record as product_restricted_bas_staff
 from tests.resources.records.item_cat_product_restricted_custom import record as product_restricted_custom_groups
+from tests.resources.records.item_cat_product_restricted_fom_team import record as product_restricted_foms
 from tests.resources.records.item_cat_product_restricted_magic_team import record as product_restricted_magic_team
 from tests.resources.records.item_cat_product_superseded import record as product_superseded
 from tests.resources.records.item_cat_product_web_map import record as product_web_map
@@ -78,6 +83,9 @@ class FakeRecordsStore(StoreBase):
             collection_all_supported,
             product_min_required,
             product_open_min_required,
+            product_restricted_air_unit_team,
+            product_restricted_foms,
+            product_restricted_air_unit_and_foms,
             product_restricted_magic_team,
             product_restricted_bas_staff,
             product_restricted_custom_groups,

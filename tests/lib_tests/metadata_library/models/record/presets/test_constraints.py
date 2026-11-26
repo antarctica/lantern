@@ -1,15 +1,18 @@
 from lantern.lib.metadata_library.models.record.presets.constraints import (
+    AIR_UNIT_TEAM,
     BAS_STAFF,
     CC_BY_ND_V4,
     CLOSED_ACCESS,
+    FOM_TEAM,
     MAGIC_PRODUCTS_V1,
+    MAGIC_TEAM,
     OGL_V3,
     OPEN_ACCESS,
 )
 
 
 class TestOpenAccess:
-    """Test `OPEN_ACCESS` preset constant."""
+    """Test `OPEN_ACCESS` preset access constant."""
 
     def test_default(self):
         """Can get constant."""
@@ -18,7 +21,7 @@ class TestOpenAccess:
 
 
 class TestClosedAccess:
-    """Test `CLOSED_ACCESS` preset constant."""
+    """Test `CLOSED_ACCESS` preset access constant."""
 
     def test_default(self):
         """Can get constant."""
@@ -26,13 +29,43 @@ class TestClosedAccess:
         assert result.statement == "Closed Access (Restricted)"
 
 
-class TestBasAccess:
-    """Test `BAS_ACCESS` preset constant."""
+class TestBasStaffAccess:
+    """Test `BAS_STAFF` preset access constant."""
 
     def test_default(self):
         """Can get constant."""
         result = BAS_STAFF
         assert result.statement == "Closed Access (British Antarctic Survey staff only)"
+
+
+class TestMagicTeamAccess:
+    """Test `MAGIC_TEAM` preset constant."""
+
+    def test_default(self):
+        """Can get constant."""
+        result = MAGIC_TEAM
+        assert (
+            result.statement
+            == "Closed Access (British Antarctic Survey, Mapping and Geographic Information Centre (MAGIC) staff only)"
+        )
+
+
+class TestAirUnitTeamAccess:
+    """Test `MAGIC_TEAM` preset constant."""
+
+    def test_default(self):
+        """Can get constant."""
+        result = AIR_UNIT_TEAM
+        assert result.statement == "Closed Access (British Antarctic Survey, Air Unit staff only)"
+
+
+class TestFomTeamAccess:
+    """Test `FOM_TEAM` preset constant."""
+
+    def test_default(self):
+        """Can get constant."""
+        result = FOM_TEAM
+        assert result.statement == "Closed Access (British Antarctic Survey, Field Operations Managers (FOMs) only)"
 
 
 class TestOglV3:

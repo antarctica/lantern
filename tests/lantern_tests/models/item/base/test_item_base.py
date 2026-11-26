@@ -145,12 +145,24 @@ class TestItemCore:
     @pytest.mark.parametrize(
         ("has_admin_metadata", "permissions", "expected"),
         [
-            (False, [], AccessLevel.NONE),
-            (True, [], AccessLevel.NONE),
-            (True, [Permission(directory="~nerc", group="~magic-team")], AccessLevel.MAGIC_TEAM),
-            (True, [Permission(directory="~nerc", group="~bas-staff")], AccessLevel.BAS_STAFF),
-            (True, [Permission(directory="*", group="*")], AccessLevel.OPEN_ACCESS),
-            (True, [Permission(directory="x", group="x"), Permission(directory="y", group="y")], AccessLevel.UNKNOWN),
+            # no admin metadata
+            (False, [], {AccessLevel.NONE}),
+            # no permissions
+            (True, [], {AccessLevel.NONE}),
+            # exclusive permissions
+            (True, [Permission(directory="*", group="*")], {AccessLevel.OPEN_ACCESS}),
+            (True, [Permission(directory="~nerc", group="~bas-staff")], {AccessLevel.BAS_STAFF}),
+            # multiple non-exclusive permissions
+            (
+                True,
+                [
+                    Permission(directory="~nerc", group="~air-unit-team"),
+                    Permission(directory="~nerc", group="~fom-team"),
+                ],
+                {AccessLevel.AIR_UNIT_TEAM, AccessLevel.FOM_TEAM},
+            ),
+            # custom/unknown permissions
+            (True, [Permission(directory="x", group="x"), Permission(directory="y", group="y")], {AccessLevel.UNKNOWN}),
         ],
     )
     def test_admin_access_level(
@@ -160,9 +172,16 @@ class TestItemCore:
         fx_admin_meta_keys: AdministrationKeys,
         has_admin_metadata: bool,
         permissions: list[Permission],
-        expected: AccessLevel,
+        expected: set[AccessLevel],
     ):
-        """Can resolve metadata and resource access type from admin metadata."""
+        """
+        Can resolve metadata and resource access types from admin metadata.
+
+        Implicitly tests `ItemCore._compute_access_level`.
+
+        This method should test the minimum set of cases necessary to check specially handled cases. It MUST NOT test
+        all possible combinations of permissions as that will be handled upstream.
+        """
         if has_admin_metadata:
             fx_admin_meta_element.id = fx_revision_model_min.file_identifier
             fx_admin_meta_element.metadata_permissions = permissions
@@ -707,14 +726,18 @@ class TestItemSummaryBase:
     @pytest.mark.parametrize(
         ("value", "expected"),
         [
-            (AccessLevel.NONE, True),
-            (AccessLevel.UNKNOWN, True),
-            (AccessLevel.BAS_STAFF, True),
-            (AccessLevel.OPEN_ACCESS, False),
+            ({AccessLevel.NONE}, True),
+            ({AccessLevel.UNKNOWN}, True),
+            ({AccessLevel.BAS_STAFF}, True),
+            ({AccessLevel.OPEN_ACCESS}, False),
         ],
     )
     def test_restricted(
-        self, mocker: MockerFixture, fx_item_summary_base_model_min: ItemSummaryBase, value: AccessLevel, expected: bool
+        self,
+        mocker: MockerFixture,
+        fx_item_summary_base_model_min: ItemSummaryBase,
+        value: set[AccessLevel],
+        expected: bool,
     ):
         """Can get binary restricted status based on resource access level."""
         mocker.patch.object(

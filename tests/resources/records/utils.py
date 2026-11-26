@@ -126,6 +126,9 @@ def relate_records(
     restrictions = [
         "b0e92ec2-b018-4f9f-a1e1-bc0fe195619f",  # product (min, Open Access)
         "3b08401d-3dbb-4751-a930-21ca0eced88b",  # product (restricted, MAGIC Team)
+        "40c1a250-4692-4330-b016-5a78ddcd9fda",  # product (restricted, Air Unit Team)
+        "0b851ef3-1412-476a-ac58-008c9e94fda0",  # product (restricted, FOMs)
+        "93da45ac-510e-459d-973f-b26ed486ada7",  # product (restricted, Air Unit + FOMs)
         "57327327-4623-4247-af86-77fb43b7f45b",  # product (restricted, BAS Staff)
         "1481464a-521c-49d8-ac0b-c7ade9303bcd",  # product (restricted, Custom Groups)
     ]

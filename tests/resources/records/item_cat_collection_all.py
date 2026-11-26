@@ -54,6 +54,9 @@ collection_members = [
     "9edd97d9-3df6-4aff-b356-87d23c9f655f",
     "1481464a-521c-49d8-ac0b-c7ade9303bcd",
     "0116d9fe-19c0-4d7f-a5a8-67a8ffed7da2",
+    "40c1a250-4692-4330-b016-5a78ddcd9fda",
+    "0b851ef3-1412-476a-ac58-008c9e94fda0",
+    "93da45ac-510e-459d-973f-b26ed486ada7",
 ]
 
 abstract = """

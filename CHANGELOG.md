@@ -20,6 +20,11 @@ Wherever possible, a reference to an issue in the project issue tracker should b
 
 ## [Unreleased]
 
+### Added
+
+* 'AIR-UNIT-TEAM' and 'FOM-TEAM' well known access permissions presets
+* Support for access permissions combinations
+
 ## [0.16.1] - 2026-11-18
 
 ### Added
@@ -68,7 +73,7 @@ Wherever possible, a reference to an issue in the project issue tracker should b
 * Updated Algolia, Scalar and Sentry vendored JS dependencies
 * `search-configure` development task
 * Dedicated search test suite to consistently check expected functionality and index settings
-* MAGIC Team well known access permissions preset
+* 'MAGIC' Team well known access permissions preset
 * `ensure()` and `without()` utility methods for resource and metadata constraints in metadata library lib
 * Initial support for ArcGIS service as artefacts
 * `retire-record` development task to mark a record as retired and unavailable

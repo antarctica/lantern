@@ -1,0 +1,82 @@
+{% import '_macros/common.html.j2' as com %}
+
+{% macro restricted_access(access_levels) %}
+  <aside id="data-restricted-info" class="col-span-1">
+    {% if 'FOM_TEAM' in access_levels and 'AIR_UNIT_TEAM' in access_levels %}
+      {{ restricted_mix_au_fom() }}
+    {% elif access_levels == ['FOM_TEAM'] %}
+      {{ restricted_fom_team() }}
+    {% elif access_levels == ['AIR_UNIT_TEAM'] %}
+      {{ restricted_air_unit_team() }}
+    {% elif access_levels == ['MAGIC_TEAM'] %}
+      {{ restricted_magic_team() }}
+    {% elif access_levels == ['BAS_STAFF'] %}
+      {{ restricted_bas_staff() }}
+    {% else %}
+      {{ restricted_unknown() }}
+    {% endif %}
+  </aside>
+{% endmacro %}
+
+{% macro _restricted_common() %}
+  <p>This may be because the item:</p>
+  <ul class="list-disc pl-4">
+    <li>contains sensitive and/or personal data</li>
+    <li>contains commercially licenced data</li>
+    <li>is under embargo and not yet released</li>
+    <li>includes data from other restricted items</li>
+  </ul>
+{% endmacro %}
+
+{% macro restricted_magic_team() %}
+  {% call com.alert(shape='box', variant='yellow') %}
+    <p class="text-lg {{ com.font_bolder_classes() }}">This item is restricted to MAGIC.</p>
+    {{ _restricted_common() }}
+    <p>You need to be part of the Mapping and Geographic Information Centre (MAGIC) to access this item.</p>
+    <p>Other BAS, NERC and UKRI staff do not have access.</p>
+  {% endcall %}
+{% endmacro %}
+
+{% macro restricted_air_unit_team() %}
+  {% call com.alert(shape='box', variant='yellow') %}
+    <p class="text-lg {{ com.font_bolder_classes() }}">This item is restricted to the Air Unit.</p>
+    {{ _restricted_common() }}
+    <p>You need to be part of the BAS Air Unit to access this item.</p>
+    <p>Other BAS, NERC and UKRI staff do not have access.</p>
+  {% endcall %}
+{% endmacro %}
+
+{% macro restricted_fom_team() %}
+  {% call com.alert(shape='box', variant='yellow') %}
+    <p class="text-lg {{ com.font_bolder_classes() }}">This item is restricted to Field Operations Managers.</p>
+    {{ _restricted_common() }}
+    <p>You need to be a BAS Field Operations Manager (FOM) to access this item.</p>
+    <p>Other BAS, NERC and UKRI staff do not have access.</p>
+  {% endcall %}
+{% endmacro %}
+
+{% macro restricted_mix_au_fom() %}
+  {% call com.alert(shape='box', variant='yellow') %}
+    <p class="text-lg {{ com.font_bolder_classes() }}">This item is restricted to the Air Unit and Field Operations Managers.</p>
+    {{ _restricted_common() }}
+    <p>You need to be part of the BAS Air Unit or a BAS Field Operations Manager (FOM) to access this item.</p>
+    <p>Other BAS, NERC and UKRI staff do not have access.</p>
+  {% endcall %}
+{% endmacro %}
+
+{% macro restricted_bas_staff() %}
+  {% call com.alert(shape='box', variant='yellow') %}
+    <p class="text-lg {{ com.font_bolder_classes() }}">This item is restricted to BAS staff.</p>
+    {{ _restricted_common() }}
+    <p>You will need a BAS user account to access this item.</p>
+    <p>UKRI/NERC staff, students, visitors and shared roles do not have access.</p>
+  {% endcall %}
+{% endmacro %}
+
+{% macro restricted_unknown(data) %}
+  {% call com.alert(shape='box', variant='yellow') %}
+    <p class="text-lg {{ com.font_bolder_classes() }}">This item requires permission to access.</p>
+    {{ _restricted_common() }}
+    <p>Permission may be granted automatically based on a user account, or require justification.</p>
+  {% endcall %}
+{% endmacro %}

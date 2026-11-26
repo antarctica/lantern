@@ -23,7 +23,7 @@ from lantern.lib.metadata_library.models.record.utils.admin import (
 )
 from lantern.lib.metadata_library.models.record.utils.admin import (
     get_admin,
-    parse_framework_permissions,
+    permissions_to_framework_presets,
 )
 from lantern.lib.metadata_library.models.record.utils.kv import get_kv
 from lantern.models.item.base.elements import Contact, Contacts, Extent, Extents
@@ -60,15 +60,14 @@ class ItemCore:
         self._admin_metadata: AdministrationMetadata | None = None
 
     @staticmethod
-    def _compute_access_level(permissions: list[Permission]) -> AccessLevel:
+    def _compute_access_level(permissions: list[Permission]) -> set[AccessLevel]:
         """Tries to map to access permissions from the MAGIC Access Permissions Framework."""
-        parsed_preset = parse_framework_permissions(permissions)
-        if (
-            parsed_preset == MagicAccessFrameworkPermission.CUSTOM_GROUPS
-            or parsed_preset not in MagicAccessFrameworkPermission
-        ):
-            return AccessLevel.UNKNOWN
-        return AccessLevel[parsed_preset.name]
+        parsed_presets = permissions_to_framework_presets(permissions)
+        if MagicAccessFrameworkPermission.NONE in parsed_presets:
+            return {AccessLevel.NONE}
+        if MagicAccessFrameworkPermission.CUSTOM_GROUPS in parsed_presets:
+            return {AccessLevel.UNKNOWN}
+        return {AccessLevel[p.name] for p in parsed_presets}
 
     @property
     def record(self) -> Record | RecordRevision:
@@ -99,7 +98,7 @@ class ItemCore:
         return self._admin_metadata
 
     @property
-    def admin_metadata_access(self) -> AccessLevel:
+    def admin_metadata_access(self) -> set[AccessLevel]:
         """
         Metadata access.
 
@@ -107,10 +106,10 @@ class ItemCore:
         """
         if self.admin_metadata:
             return self._compute_access_level(permissions=self.admin_metadata.metadata_permissions)
-        return AccessLevel.NONE
+        return {AccessLevel.NONE}
 
     @property
-    def admin_resource_access(self) -> AccessLevel:
+    def admin_resource_access(self) -> set[AccessLevel]:
         """
         Resource access.
 
@@ -118,7 +117,7 @@ class ItemCore:
         """
         if self.admin_metadata:
             return self._compute_access_level(permissions=self.admin_metadata.resource_permissions)
-        return AccessLevel.NONE
+        return {AccessLevel.NONE}
 
 
 class ItemBase(ItemCore):
@@ -470,7 +469,7 @@ class ItemSummaryBase(ItemCore):
     @property
     def restricted(self) -> bool:
         """Whether the item is restricted."""
-        return self.admin_resource_access != AccessLevel.OPEN_ACCESS
+        return self.admin_resource_access != {AccessLevel.OPEN_ACCESS}
 
     @property
     def edition_fmt(self) -> str | None:

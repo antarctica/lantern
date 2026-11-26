@@ -307,5 +307,7 @@ class MagicAccessFrameworkPermission(Enum):
     CUSTOM_GROUPS = "(custom-groups)"
     # well-known presets
     MAGIC_TEAM = "MAGIC-TEAM"
+    AIR_UNIT_TEAM = "AIR-UNIT-TEAM"
+    FOM_TEAM = "FOM-TEAM"
     BAS_STAFF = "BAS-STAFF"
     OPEN_ACCESS = "OPEN-ACCESS"

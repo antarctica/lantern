@@ -742,7 +742,7 @@ class TestItemSummaryBase:
         """Can get binary restricted status based on resource access level."""
         mocker.patch.object(
             type(fx_item_summary_base_model_min),
-            "admin_resource_access",
+            "admin_resource_access",  # type: ignore[unresolved-references]
             new_callable=PropertyMock,
             return_value=value,
         )

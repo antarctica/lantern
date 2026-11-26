@@ -28,7 +28,7 @@ At a high level it consists of these components:
 
 > [!NOTE]
 > Trusted content and [Publishing](#trusted-publishing) is used for items containing decrypted
-> [Administration Metadata](/docs/models.md#item-administrative-metadata) which are considered sensitive.
+> [Administration Metadata](/docs/models.md#item-administration-metadata) which are considered sensitive.
 
 See these additional diagrams for:
 
@@ -52,7 +52,7 @@ The BAS Catalogue Repository:
 The `trusted` [Export Metadata](/docs/models.md#export-metadata) flag can be used to indicate where static site content
 is considered sensitive, and MUST be only be available to a restricted audience. This is termed trusted publishing.
 
-Where set, [Outputs](#outputs) MAY include [Administrative Metadata](/docs/models.md#item-administrative-metadata) for
+Where set, [Outputs](#outputs) MAY include [Administration Metadata](/docs/models.md#item-administration-metadata) for
 example.
 
 ## Application
@@ -235,7 +235,7 @@ or other mechanisms. They are referenced within records and items provided by th
 Data access systems include but are not limited to:
 
 - [ArcGIS Online](#arcgis-online)
-- [SharePoint Online](/docs/libraries.md#magic-resource-distribution)
+- [SharePoint Online](/docs/libraries.md#magic-distribution)
 
 > [!TIP]
 > The inner workings of these systems are out of scope of this project.

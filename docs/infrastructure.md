@@ -174,7 +174,7 @@ where possible/pragmatic in the
 ### Microsoft Entra
 
 - [App Registration 🔒](https://start.1password.com/open/i?a=QSB6V7TUNVEOPPPWR6G7S2ARJ4&v=k34cpwfkqaxp2r56u4aklza6ni&i=qlmrap2q4sxey5adfpkzll766u&h=magic.1password.eu)
-  - for [Site Checks](/docs/monitoring.md#magic-products-distribution-service-checks)
+  - for [Site Checks](/docs/monitoring.md#magic-resource-distribution-service-checks)
   - managed via [Infrastructure as Code](#infrastructure-as-code)
 
 ### Secure hosting

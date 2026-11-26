@@ -160,7 +160,7 @@ To preview new and updated records before importing them:
 - run the [`serve`](/docs/dev.md#development-tasks) development task to view records as items
 
 > [!TIP]
-> To view [Administration Metadata](/docs/libraries.md#record-administrative-metadata) for a record at the command
+> To view [Administration Metadata](/docs/libraries.md#record-administration-metadata) for a record at the command
 > line, use the [`admin-record`](/docs/supplemental/proto-cli-reference.md#admin-record) command instead.
 
 ## Publishing workflows

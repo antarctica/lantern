@@ -278,7 +278,7 @@ Set access permissions, and optionally access constraints, for a record.
 >
 > Metadata access permissions are locked to the Open Access well-known preset as restricted metadata is not supported.
 >
-> Multiple access constraints are not supported when aligning Metadata and/or Resource permissions with `--constraints`.
+> Multiple access constraints are not supported.
 
 > [!WARNING]
 > Where the `--force` and `--constraints` flags are both set, a single existing constraint will be overwritten.
@@ -290,7 +290,7 @@ Examples:
 # set record config and metadata/resource permissions presets, without interaction
 % task restrict-record --force --record ./import/2ba1206e-31fa-4e9b-ab01-ea6fe7ce3550.json --metadata-preset OPEN_ACCESS --resource-preset BAS_STAFF
 # set resource permissions and update discovery access constraints to match, without interaction
-% task restrict-record --force --constraints --record ./import/c7f56e4d-d5fd-430e-88b3-c4a778fd22a9.json --resource-preset BAS_STAFF --resource-comment '...'
+% task restrict-record --force --set-constraints --record ./import/c7f56e4d-d5fd-430e-88b3-c4a778fd22a9.json --resource-preset MAGIC-TEAM --resource-comment '...'
 ```
 
 ### `esri-record`
@@ -336,7 +336,7 @@ At a high level, this command:
 - updates the metadata datestamp in any updated records, as well as the edition in any revised collection records
 - upgrades records to the [MAGIC Discovery profile](https://metadata-standards.data.bas.ac.uk/profiles/magic-discovery/v2/)
   v2 if needed
-- sets resource permissions within [Administration Metadata](/docs/libraries.md#record-administrative-metadata) based
+- sets resource permissions within [Administration Metadata](/docs/libraries.md#record-administration-metadata) based
   on any resource access constraints in the record (not metadata access constraints, which are always ignored)
 - moves any GitLab issue identifiers to administration metadata
 - saves revised records to the import directory and remove original records, ready for import
@@ -469,7 +469,7 @@ Deposit [Supported](/docs/libraries.md#supported-file-formats) file artefacts fo
 ```
 
 Selected files will be deposited as file artefacts within the
-[MAGIC Resource Distribution](/docs/libraries.md#magic-resource-distribution) SharePoint Online site.
+[MAGIC Resource Distribution](/docs/libraries.md#magic-distribution) SharePoint Online site.
 
 Where the `--force` flag is not used, deposited artefacts can be added as new distribution options within the selected
 record config, or overwrite properties of an existing option. With `--force`,  new options are always created.
@@ -599,7 +599,7 @@ Examples:
 
 Process and upload an image to the BAS CDN and add as a graphic overview in a record.
 
-> ![NOTE]
+> [!NOTE]
 > Item thumbnails are hosted in the BAS CDN (`cdn.web.bas.ac.uk`), which is not managed by this project.
 
 ```shell
@@ -625,7 +625,7 @@ Examples:
 
 Invalidate all graphic overviews for an item in the BAS CDN.
 
-> ![NOTE]
+> [!NOTE]
 > Item thumbnails are hosted in the BAS CDN (`cdn.web.bas.ac.uk`), which is a separate CloudFront distribution to the
 > live catalogue site.
 

@@ -87,7 +87,7 @@ Stores reduced versions of Records in an [Algolia](/docs/architecture.md#algolia
 [`algoliasearch`](https://www.algolia.com/doc/libraries/sdk/changelog/python).
 
 Supports creating and updating search index objects using the
-[[Algolia Item Model](/docs/models.md#algolia-search-items)], and reading objects as limited Records.
+[[Algolia Item Model](/docs/models.md#algolia-search-items), and reading objects as limited Records.
 
 Does not support deleting or renaming objects.
 

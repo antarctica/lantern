@@ -16,6 +16,7 @@ variables:
   PYTHON_VERSION: "3.12"
   UV_VERSION: "0.13.8"
   UV_PYTHON_PREFERENCE: "only-managed"
+  UV_LINK_MODE: copy
 
   # Pixi
   PIXI_VERSION: "0.84.2"
@@ -80,6 +81,7 @@ image: mcr.microsoft.com/playwright/python:v1.65.1-noble
   # setup app deps
   - uv python install "$PYTHON_VERSION"
   - uv sync --frozen --all-groups --python $PYTHON_VERSION
+  - uv run python --version
 
   # start static site for e2e tests
   - python -m http.server 8123 --directory "$STATIC_SITE_PATH" &

@@ -48,7 +48,7 @@ Outputs processing single [Records](/docs/models.md#records) SHOULD:
 - inherit from the `lantern.outputs.base.OutputRecord` abstract base, which includes:
   - a single record [Store](/docs/architecture.md#stores) selection callable
   - a `strip_admin` property to control whether
-    [Administration Metadata](/docs/models.md#item-administrative-metadata) should be included as part of
+    [Administration Metadata](/docs/models.md#item-administration-metadata) should be included as part of
     [Trusted Publishing](/docs/architecture.md#trusted-publishing)
 - outputs *SHOULD* set [Content Metadata](/docs/models.md#static-site-content-metadata) to include:
   - the [Record](/docs/models.md#records) file and revision identifier in their content items
@@ -168,7 +168,7 @@ an `_item_class()` method to determine if a [Special Catalogue Item](/docs/model
 should be used for a Record.
 
 Supports [Trusted Publishing](/docs/architecture.md#trusted-publishing) to include
-[Administrative Metadata](/docs/models.md#item-administrative-metadata) in an additional item template tab.
+[Administrative Metadata](/docs/models.md#item-administration-metadata) in an additional item template tab.
 
 ## Catalogue item aliases output
 

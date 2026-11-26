@@ -73,6 +73,7 @@ test = [
 ]
 
 [tool.uv.exclude-newer-package]
+# intentionally empty
 
 [[tool.uv.index]]
 name = "self"
@@ -207,11 +208,11 @@ target-version = "py312"
 select = ["A", "ANN", "B", "B9", "BLE", "C90", "C4", "COM", "D", "DTZ", "E", "EM", "ERA", "F", "FA", "FURB", "I", "INT", "ISC", "G", "LOG", "N", "PERF", "PIE", "PL", "PT", "PTH", "PYI", "RET", "RUF", "S", "SIM", "TC", "TD", "TID", "TRY", "UP", "W", "YTT"]
 
 #     COM812 | missing trailing comma (will force verbose function signatures/calls)
-#       D100 | for avoding module level docstrings
-#       D104 | for avoding package level docstrings
-#       D203 | for requring blank line before classes (which looks silly)
-#       D212 | for docstring requring multi-line comments to start on first line (which looks silly)
-#       D401 | for requring imperative mood in docstrings (finally had enough, too annoying)
+#       D100 | for avoiding module level docstrings
+#       D104 | for avoiding package level docstrings
+#       D203 | for requiring blank line before classes (which looks silly)
+#       D212 | for docstring requiring multi-line comments to start on first line (which looks silly)
+#       D401 | for requiring imperative mood in docstrings (finally had enough, too annoying)
 #       D402 | for docstring that can't resemble their signatures (despite them being completely different)
 #       D413 | for requiring a blankline in docstrings if a section is used (which looks silly)
 #       E501 | for bug-bear compatibility (as B905 overrides line length checks)
@@ -307,7 +308,7 @@ X_ADMIN_METADATA_SIGNING_KEY_PRIVATE = "{\"kty\":\"EC\",\"kid\":\"bas_metadata_t
 [tool.pytest.ini_options]
 # --strict-markers | fail if unknown markers are used
 # --random-order   | run tests in random order
-# -x               | stop after first failure [Overriden in CI]
+# -x               | stop after first failure [Overridden in CI]
 # --ff             | run failed tests first
 # -n 0             | do not run tests in parallel [overridden when running all tests]
 addopts = "--strict-markers --random-order -x --ff -n 0"

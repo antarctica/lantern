@@ -76,7 +76,7 @@ Included directly or by macro.
 | Item Type (Initiative)                 | `fa-cassette-betamax`       | `fa-regular` |                    |
 | Item Type (Product)                    | `fa-map`                    | `fa-regular` |                    |
 | Item Type (Paper map product)          | `fa-map`                    | `fa-regular` |                    |
-| Item Maintenance (Continuous [Live])   | `fa-signal-stream`          | `fa-regular` | Uses 'fade' effect |
+| Item Maintenance (Continuous/Live)   | `fa-signal-stream`          | `fa-regular` | Uses 'fade' effect |
 
 ## Fontawesome upgrades
 

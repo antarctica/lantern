@@ -61,7 +61,7 @@ These requirements are enforced by the `validate()` method in the [Catalogue Rec
 <!-- pyml disable md028 -->
 > [!NOTE]
 > Whilst not required, records without
-> [Administration Metadata](/docs/libraries.md#record-administrative-metadata) will be interpreted as
+> [Administration Metadata](/docs/libraries.md#record-administration-metadata) will be interpreted as
 > [Restricted Items](#item-access-levels).
 
 > [!CAUTION]
@@ -98,7 +98,7 @@ configuration for use in a specific context.
 
 `lantern.models.item.base.ItemCore`
 
-Provides minimal Record and [Administrative Metadata](#item-administrative-metadata) handling properties and methods
+Provides minimal Record and [Administration Metadata](#item-administration-metadata) handling properties and methods
 for use across all Item subclasses.
 
 For example:
@@ -166,11 +166,11 @@ pluralised term related to the Record hierarchy level (e.g. `collections/foo` fo
 The `ItemBase` class includes a `kv` property returning a dictionary of parsed
 [Key Value](/docs/libraries.md#record-key-value-data), or an empty dict if no KV value is defined or is malformed.
 
-### Item administrative metadata
+### Item administration metadata
 
 The `ItemBase` class includes an optional `admin_metadata` property returning:
 
-- parsed [Administrative Metadata](/docs/libraries.md#record-administrative-metadata)
+- parsed [Administration Metadata](/docs/libraries.md#record-administration-metadata)
 - `None` if no admin metadata is defined, or cannot be decrypted and verified
 
 Administration metadata properties are available as `admin_` prefixed Item properties with optional return values.
@@ -191,8 +191,9 @@ Access levels for each item are available via:
 - `Item.admin_metadata_access` Item property (for who can view a description of the item)
 - `Item.admin_resource_access` Item property (for who can access the item itself, if applicable)
 
-Both properties return an enumeration member, determined by permissions from
-[Administrative Metadata](#item-administrative-metadata), mapped to supported permissions from the MAGIC Access
+Both properties return a set of one or more enumeration members, determined by permissions from
+[Administration Metadata](#item-administration-metadata), themselves
+[Mapped](/docs/libraries.md#administration-access-permissions) from supported permission presets from the MAGIC Access
 Permissions Framework (v1), or `AccessLevel.NONE` if undefined.
 
 <!-- pyml disable md028 -->
@@ -211,8 +212,8 @@ Permissions Framework (v1), or `AccessLevel.NONE` if undefined.
 > Access constraints SHOULD still be set for visibility to end users and for interoperability with other systems.
 <!-- pyml enable md028 -->
 
-[Catalogue Items](#catalogue-items) simplify the `admin_resource_access` access level to a binary `restricted`
-property, returning and defaulting to true unless `Item.admin_access_level == AccessLevel.OPEN_ACCESS`.
+[Catalogue Items](#catalogue-items) simplify `admin_resource_access` access levels to a binary `restricted` property,
+returning and defaulting to true unless `Item.admin_access_level == set(AccessLevel.OPEN_ACCESS)`.
 
 Where restricted, [Item Templates](/docs/site.md#templates) display additional context in the data tab (if applicable)
 and item summaries within collections and search results.
@@ -267,7 +268,7 @@ Supported properties (references not normative or exhaustive):
 - `data_quality.domain_consistency`
 - `distribution.distributor.format` (`format` and `href` only)
 - `distribution.distributor.transfer_option` (except `online_resource.protocol`)
-- [Administrative Metadata](#item-administrative-metadata) (in trusted contexts only)
+- [Administration Metadata](#item-administration-metadata) (in trusted contexts only)
 
 Unsupported properties (references not normative or exhaustive):
 
@@ -472,6 +473,8 @@ child-parent relationship.
 ArcGIS items can optionally include a thumbnail image (a Esri generic default is used if not set). This property is
 mapped to a `identification.graphic_overviews` with an identifier of `overview-agol` (other values are ignored).
 
+TODO: for carousel, ignore `overview-agol` unless it's the only value.
+
 #### ArcGIS items thumbnails syncing
 
 To ensure accurate change detection when applying a record to an ArcGIS item, the `href` property of this
@@ -544,7 +547,7 @@ Site metadata represents site-wide information and page specific context, includ
 Exporter metadata inherits from and extends [Site metadata](#static-site-metadata) with additional properties for use
 by [Outputs](/docs/architecture.md#outputs) and [Exporters](/docs/architecture.md#exporters), including:
 
-- keys for accessing [Administrative Metadata](#item-administrative-metadata)
+- keys for accessing [Administration Metadata](#item-administration-metadata)
 - whether to use parallel processing for some tasks
 - whether a [Trusted Publishing](/docs/architecture.md#trusted-publishing) context applies
 

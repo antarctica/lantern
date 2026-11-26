@@ -209,11 +209,20 @@ encoded in a JSON string within the `identifification.supplemental_information` 
 > MAY be used to access and update key value data.
 <!-- pyml enable md028 -->
 
-### Record administrative metadata
+### Record administration metadata
 
 The `lantern.lib.metadata_library.models.record.utils.admin.get_admin` and `set_admin` utility functions extend the
-[Metadata Library](https://github.com/antarctica/metadata-library/blob/v0.16.0rc1/docs/usage.md#magic-administration-metadata)
+[Metadata Library](https://github.com/antarctica/metadata-library/blob/v0.18.0/docs/usage.md#magic-administration-metadata)
 methods to access and update MAGIC Administration metadata to work with [Records](#records).
+
+### Administration access permissions
+
+The `lantern.lib.metadata_library.models.record.utils.admin.framework_presets_to_permissions` and
+`permissions_to_framework_presets` utility functions allow converting between catalogue
+[Access Levels](/docs/models.md#item-access-levels) or MAGIC
+[Access Permissions Framework](https://gitlab.data.bas.ac.uk/MAGIC/data-management/-/issues/81) (v1) permissions to
+MAGIC administration metadata
+[Access Permissions](https://metadata-standards.data.bas.ac.uk/profiles/magic-administration/v1/#access-permissions).
 
 ### Adding new Record properties
 

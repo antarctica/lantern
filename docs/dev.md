@@ -16,6 +16,7 @@ Setup:
 1. clone and setup project {1}
 1. [Generate](/docs/config.md#generate-an-environment-config-file) an `.env` file
 1. initialise [Prek](#prek) pre-commit hook (`prek install`)
+1. initialise [Playwright](#playwright-tests) browsers (`uv run playwright install`)
 
 {1}
 
@@ -23,7 +24,6 @@ Setup:
 % git clone https://gitlab.data.bas.ac.uk/MAGIC/lantern.git
 % cd lantern/
 % uv sync --all-groups
-% uv run playwright install
 ```
 
 ### Development web server
@@ -482,7 +482,7 @@ To enable additional distribution option formats to be shown within [Catalogue I
 1. create a new class in `lantern.models.item.catalogue.tabs` inheriting from `lantern.models.item.catalogue.tabs.Tab`
    - set the `anchor`, `title`, `icon` properties
    - add tab specific properties and logic
-   - create catalogue specif elements or element subclasses in `lantern.models.item.catalogue.elements` as needed
+   - create catalogue specific elements or element subclasses in `lantern.models.item.catalogue.elements` as needed
    - set logic for the `enables` property based on relevant tab properties
 2. in `lantern.models.item.catalogue.item.ItemCatalogue`:
    - add a private property returning an instance of the tab class
@@ -624,7 +624,7 @@ To upgrade a specific (in)direct dependency to address a vulnerability (typicall
 > If the fix version has been released within a cool off period, verify the release is safe and add an override under
 > `tool.uv.audit` in `pyproject.toml`.
 
-If a vulnerability cannot feasibly/reasonabily be resolved, exceptions CAN be added in `pyproject.toml`:
+If a vulnerability cannot feasibly/reasonably be resolved, exceptions CAN be added in `pyproject.toml`:
 
 ```toml
 [tool.uv.audit]
@@ -1009,7 +1009,7 @@ An in-memory [Store](/docs/architecture.md#stores) is provided to load these rec
 #### Test records signing keys
 
 Test keys from the [BAS Metadata Library](https://github.com/antarctica/metadata-library/blob/main/docs/dev.md#test-keys)
-are used for signing and encrypting [Administrative Metadata](/docs/models.md#item-administrative-metadata) within
+are used for signing and encrypting [Administration Metadata](/docs/models.md#item-administration-metadata) within
 test records.
 
 An additional `X_ADMIN_METADATA_SIGNING_KEY_PRIVATE` environment variable is set to load the private signing key for

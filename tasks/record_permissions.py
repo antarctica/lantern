@@ -180,7 +180,7 @@ def _return_args(
     resource_permission_t: MagicAccessFrameworkPermission,
     resource_comment: str | None,
 ) -> tuple[bool, bool, Path, Record, Permission | None, Permission | None, str]:
-    _con = " --constraints" if constraints else ""
+    _con = " --set-constraints" if constraints else ""
     _mps = f" --metadata-preset {metadata_permission_t.name}"
     _mc = f" --metadata-comment '{metadata_comment}'" if metadata_comment else ""
     _rps = f" --resource-preset {resource_permission_t.name}"
@@ -268,7 +268,7 @@ def _get_args(
     resource_comment = inquirer.text("Resource comment (optional)", default=resource_comment or "")
 
     set_constraints = inquirer.confirm(
-        message="Update metadata/resource access constraints to match permissions?", default=True
+        message="Update metadata/resource access constraints to match permissions?", default=set_constraints
     )
 
     for rp in _record_paths:

@@ -17,3 +17,15 @@ MAGIC_TEAM = Permission(
     group="~magic-team",
     comment="Restricted to British Antarctic Survey (BAS), Mapping and Geographic Information Centre (MAGIC) team members.",
 )
+
+AIR_UNIT_TEAM = Permission(
+    directory="~nerc",
+    group="~air-unit-team",
+    comment="Restricted to British Antarctic Survey (BAS), Air Unit team members.",
+)
+
+FOM_TEAM = Permission(
+    directory="~nerc",
+    group="~fom-team",
+    comment="Restricted to British Antarctic Survey (BAS), Field Operations Managers (FOMs).",
+)

@@ -123,7 +123,7 @@ class TestDataTab:
             )
         ]
 
-        tab = DataTab(restricted=False, access_level=AccessLevel.NONE, distributions=distributions)
+        tab = DataTab(restricted=False, access_levels={AccessLevel.NONE}, distributions=distributions)
 
         assert tab.enabled is False
         # cov
@@ -154,7 +154,7 @@ class TestDataTab:
                 ),
             ),
         ]
-        tab = DataTab(restricted=False, access_level=AccessLevel.NONE, distributions=distributions)
+        tab = DataTab(restricted=False, access_levels={AccessLevel.NONE}, distributions=distributions)
         assert tab.enabled is True
 
     def test_items(self):
@@ -183,7 +183,7 @@ class TestDataTab:
             ),
         ]
         expected = ArcGisFeatureLayer(distributions[0], [distributions[1]], restricted=restricted)
-        tab = DataTab(restricted=restricted, access_level=AccessLevel.NONE, distributions=distributions)
+        tab = DataTab(restricted=restricted, access_levels={AccessLevel.NONE}, distributions=distributions)
 
         assert tab.items[0].format_type == expected.format_type
         assert tab.items[0].action.href == expected.action.href
@@ -191,7 +191,7 @@ class TestDataTab:
     def test_access(self):
         """Can get item access type."""
         expected = False
-        tab = DataTab(restricted=expected, access_level=AccessLevel.NONE, distributions=[])
+        tab = DataTab(restricted=expected, access_levels={AccessLevel.NONE}, distributions=[])
         assert tab.restricted == expected
 
 
@@ -878,8 +878,8 @@ class TestAdminTab:
             revision=revision_link,
             gitlab_issues=[],
             restricted=True,
-            metadata_access=AccessLevel.NONE,
-            resource_access=AccessLevel.NONE,
+            metadata_access={AccessLevel.NONE},
+            resource_access={AccessLevel.NONE},
             admin_meta=None,
         )
 
@@ -887,8 +887,8 @@ class TestAdminTab:
         assert tab.item_id == item_id
         assert tab.revision_link == revision_link
         assert tab.restricted is True
-        assert tab.metadata_access == AccessLevel.NONE.name
-        assert tab.resource_access == AccessLevel.NONE.name
+        assert tab.metadata_access == [AccessLevel.NONE.name]
+        assert tab.resource_access == [AccessLevel.NONE.name]
         assert tab.resource_permissions == []
         # cov
         assert tab.title != ""
@@ -911,8 +911,8 @@ class TestAdminTab:
             revision=Link(value="x", href="x", external=True),
             gitlab_issues=[],
             restricted=True,
-            metadata_access=AccessLevel.NONE,
-            resource_access=AccessLevel.NONE,
+            metadata_access={AccessLevel.NONE},
+            resource_access={AccessLevel.NONE},
             admin_meta=None,
         )
 

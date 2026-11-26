@@ -60,7 +60,13 @@ from lantern.lib.metadata_library.models.record.enums import (
     OnlineResourceFunctionCode,
     ProgressCode,
 )
-from lantern.lib.metadata_library.models.record.presets.admin import BAS_STAFF, MAGIC_TEAM, OPEN_ACCESS
+from lantern.lib.metadata_library.models.record.presets.admin import (
+    AIR_UNIT_TEAM,
+    BAS_STAFF,
+    FOM_TEAM,
+    MAGIC_TEAM,
+    OPEN_ACCESS,
+)
 from lantern.lib.metadata_library.models.record.utils.admin import AdministrationKeys, get_admin, set_admin
 from lantern.models.item.base.enums import AccessLevel, Licence
 from lantern.models.record.const import ALIAS_NAMESPACE, CATALOGUE_NAMESPACE
@@ -74,17 +80,31 @@ if TYPE_CHECKING:
     from lantern.models.record.revision import RecordRevision
 
 
-def _set_access_level_permissions(keys: AdministrationKeys, record: RecordRevision, access_level: AccessLevel) -> None:
-    """Common logic for setting access permissions needed for a desired access level."""
+def _set_access_level_permissions(
+    keys: AdministrationKeys, record: RecordRevision, access_levels: set[AccessLevel]
+) -> None:
+    """
+    Common logic for setting access permissions needed for desired access levels.
+
+    Can't use `lantern.lib.metadata_library.models.record.utils.admin.framework_presets_to_permissions` for this as
+    catalogue Access Levels are subtly different to MAGIC Access Permissions Framework presets.
+    """
     permissions = []
-    if access_level == AccessLevel.UNKNOWN:
-        permissions = [Permission(directory="x", group="x")]
-    elif access_level == AccessLevel.MAGIC_TEAM:
-        permissions = [MAGIC_TEAM]
-    elif access_level == AccessLevel.BAS_STAFF:
-        permissions = [BAS_STAFF]
-    elif access_level == AccessLevel.OPEN_ACCESS:
+    if access_levels == {AccessLevel.OPEN_ACCESS}:
         permissions = [OPEN_ACCESS]
+    elif access_levels == {AccessLevel.BAS_STAFF}:
+        permissions = [BAS_STAFF]
+    elif access_levels == {AccessLevel.MAGIC_TEAM}:
+        permissions = [MAGIC_TEAM]
+    elif access_levels == {AccessLevel.AIR_UNIT_TEAM}:
+        permissions = [AIR_UNIT_TEAM]
+    elif access_levels == {AccessLevel.FOM_TEAM}:
+        permissions = [FOM_TEAM]
+    elif access_levels == {AccessLevel.AIR_UNIT_TEAM, AccessLevel.FOM_TEAM}:
+        permissions = [AIR_UNIT_TEAM, FOM_TEAM]
+    elif access_levels == {AccessLevel.UNKNOWN}:
+        permissions = [Permission(directory="x", group="x")]
+
     admin_meta = get_admin(keys=keys, record=record)
     admin_meta.metadata_permissions = permissions
     admin_meta.resource_permissions = permissions
@@ -346,18 +366,24 @@ class TestDataTab:
     @pytest.mark.parametrize(
         ("value", "expected"),
         [
-            (AccessLevel.OPEN_ACCESS, None),
-            (AccessLevel.MAGIC_TEAM, "This item is restricted to MAGIC team members"),
-            (AccessLevel.BAS_STAFF, "This item is restricted to BAS staff"),
-            (AccessLevel.UNKNOWN, "This item requires permission to access"),
-            (AccessLevel.NONE, "This item requires permission to access"),
+            ({AccessLevel.OPEN_ACCESS}, None),
+            ({AccessLevel.MAGIC_TEAM}, "This item is restricted to MAGIC."),
+            ({AccessLevel.AIR_UNIT_TEAM}, "This item is restricted to the Air Unit."),
+            ({AccessLevel.FOM_TEAM}, "This item is restricted to Field Operations Managers."),
+            (
+                {AccessLevel.AIR_UNIT_TEAM, AccessLevel.FOM_TEAM},
+                "This item is restricted to the Air Unit and Field Operations Managers.",
+            ),
+            ({AccessLevel.BAS_STAFF}, "This item is restricted to BAS staff."),
+            ({AccessLevel.UNKNOWN}, "This item requires permission to access."),
+            ({AccessLevel.NONE}, "This item requires permission to access."),
         ],
     )
     def test_restricted_access(
         self,
         fx_item_cat_model_min: ItemCatalogue,
         fx_admin_meta_keys: AdministrationKeys,
-        value: AccessLevel,
+        value: set[AccessLevel],
         expected: str | None,
     ):
         """Can get expected restricted access panel if applicable."""
@@ -371,7 +397,9 @@ class TestDataTab:
                 ),
             )
         )
-        _set_access_level_permissions(keys=fx_admin_meta_keys, record=fx_item_cat_model_min._record, access_level=value)
+        _set_access_level_permissions(
+            keys=fx_admin_meta_keys, record=fx_item_cat_model_min._record, access_levels=value
+        )
         html = BeautifulSoup(render_item_catalogue(fx_item_cat_model_min), parser="html.parser", features="lxml")
 
         result = html.select_one("#data-restricted-info")
@@ -1648,39 +1676,56 @@ class TestAdminTab:
         assert result.text.strip() == expected
 
     @pytest.mark.parametrize(
-        "value",
-        [AccessLevel.UNKNOWN, AccessLevel.NONE, AccessLevel.MAGIC_TEAM, AccessLevel.BAS_STAFF, AccessLevel.OPEN_ACCESS],
+        "values",
+        [
+            {AccessLevel.UNKNOWN},
+            {AccessLevel.NONE},
+            {AccessLevel.AIR_UNIT_TEAM},
+            {AccessLevel.FOM_TEAM},
+            {AccessLevel.AIR_UNIT_TEAM, AccessLevel.FOM_TEAM},
+            {AccessLevel.MAGIC_TEAM},
+            {AccessLevel.BAS_STAFF},
+            {AccessLevel.OPEN_ACCESS},
+        ],
     )
     def test_item_access(
-        self, fx_item_cat_model_min: ItemCatalogue, fx_admin_meta_keys: AdministrationKeys, value: AccessLevel
+        self, fx_item_cat_model_min: ItemCatalogue, fx_admin_meta_keys: AdministrationKeys, values: set[AccessLevel]
     ):
         """
-        Can get metadata and resource access level based on value from item.
+        Can get metadata and resource access levels based on value from item.
 
         Specifically based on `lantern.models.item.base.enums.AccessLevel`.
         """
-        _set_access_level_permissions(keys=fx_admin_meta_keys, record=fx_item_cat_model_min._record, access_level=value)
+        _set_access_level_permissions(
+            keys=fx_admin_meta_keys, record=fx_item_cat_model_min._record, access_levels=values
+        )
         html = BeautifulSoup(render_item_catalogue(fx_item_cat_model_min), parser="html.parser", features="lxml")
         result_metadata = html.select_one("#admin-metadata-access")
-        assert result_metadata.text.strip() == str(value.name)
         result_resource = html.select_one("#admin-resource-access")
-        assert result_resource.text.strip() == str(value.name)
+        metadata_values = {li.get_text(strip=True) for li in result_metadata.select("ul > li")}
+        resource_values = {li.get_text(strip=True) for li in result_resource.select("ul > li")}
+        for value in values:
+            assert value.name in metadata_values
+            assert value.name in resource_values
 
     @pytest.mark.parametrize(
-        "value",
+        "values",
         [
-            MagicAccessFrameworkPermission.NONE,
-            MagicAccessFrameworkPermission.CUSTOM_GROUPS,
-            MagicAccessFrameworkPermission.MAGIC_TEAM,
-            MagicAccessFrameworkPermission.BAS_STAFF,
-            MagicAccessFrameworkPermission.OPEN_ACCESS,
+            {MagicAccessFrameworkPermission.NONE},
+            {MagicAccessFrameworkPermission.CUSTOM_GROUPS},
+            {MagicAccessFrameworkPermission.AIR_UNIT_TEAM},
+            {MagicAccessFrameworkPermission.FOM_TEAM},
+            {MagicAccessFrameworkPermission.AIR_UNIT_TEAM, MagicAccessFrameworkPermission.FOM_TEAM},
+            {MagicAccessFrameworkPermission.MAGIC_TEAM},
+            {MagicAccessFrameworkPermission.BAS_STAFF},
+            {MagicAccessFrameworkPermission.OPEN_ACCESS},
         ],
     )
     def test_framework_access(
         self,
         fx_item_cat_model_min: ItemCatalogue,
         fx_admin_meta_keys: AdministrationKeys,
-        value: MagicAccessFrameworkPermission,
+        values: set[MagicAccessFrameworkPermission],
     ):
         """
         Can get metadata and resource MAGIC Access Permissions Framework preset based on value from item.
@@ -1688,14 +1733,19 @@ class TestAdminTab:
         Specifically based on `lantern.lib.metadata_library.models.record.enums.MagicAccessFrameworkPermission`.
         """
         permissions = []
-        if value == MagicAccessFrameworkPermission.CUSTOM_GROUPS:
-            permissions = [Permission(directory="x", group="x")]
-        elif value == MagicAccessFrameworkPermission.MAGIC_TEAM:
-            permissions = [MAGIC_TEAM]
-        elif value == MagicAccessFrameworkPermission.BAS_STAFF:
-            permissions = [BAS_STAFF]
-        elif value == MagicAccessFrameworkPermission.OPEN_ACCESS:
-            permissions = [OPEN_ACCESS]
+        if MagicAccessFrameworkPermission.CUSTOM_GROUPS in values:
+            permissions.append(Permission(directory="x", group="x"))
+        if MagicAccessFrameworkPermission.AIR_UNIT_TEAM in values:
+            permissions.append(AIR_UNIT_TEAM)
+        if MagicAccessFrameworkPermission.FOM_TEAM in values:
+            permissions.append(FOM_TEAM)
+        if MagicAccessFrameworkPermission.MAGIC_TEAM in values:
+            permissions.append(MAGIC_TEAM)
+        if MagicAccessFrameworkPermission.BAS_STAFF in values:
+            permissions.append(BAS_STAFF)
+        if MagicAccessFrameworkPermission.OPEN_ACCESS in values:
+            permissions.append(OPEN_ACCESS)
+
         admin_meta = get_admin(keys=fx_admin_meta_keys, record=fx_item_cat_model_min._record)
         admin_meta.metadata_permissions = permissions
         admin_meta.resource_permissions = permissions
@@ -1703,9 +1753,12 @@ class TestAdminTab:
 
         html = BeautifulSoup(render_item_catalogue(fx_item_cat_model_min), parser="html.parser", features="lxml")
         result_metadata = html.select_one("#admin-metadata-access-framework")
-        assert result_metadata.text.strip() == str(value.value)
         result_resource = html.select_one("#admin-resource-access-framework")
-        assert result_resource.text.strip() == str(value.value)
+        metadata_values = {li.get_text(strip=True) for li in result_metadata.select("ul > li")}
+        resource_values = {li.get_text(strip=True) for li in result_resource.select("ul > li")}
+        for value in values:
+            assert value.value in metadata_values
+            assert value.value in resource_values
 
     @pytest.mark.parametrize("value", [AccessLevel.NONE, AccessLevel.OPEN_ACCESS])
     def test_permissions(

@@ -26,25 +26,51 @@
 
       {% call com.dl_item(title='Metadata Access') %}
         <div class="space-y-2">
-          {% set metadata_variant = 'green' if data.metadata_access == 'OPEN_ACCESS' else 'red' %}
-          <div id="admin-metadata-access">{% call com.alert(shape='side', variant=metadata_variant) %}{{ data.metadata_access }}{% endcall %}</div>
-          {% if data.metadata_access != 'OPEN_ACCESS' %}
+          {% set metadata_variant = 'green' if data.metadata_access == ['OPEN_ACCESS'] else 'red' %}
+          <div id="admin-metadata-access">
+            {% call com.alert(shape='side', variant=metadata_variant) %}
+              <ul class="space-y-2">
+                {% for access_level in data.metadata_access %}
+                  <li>{{ access_level }}</li>
+                {% endfor %}
+              </ul>
+            {% endcall %}
+          </div>
+          {% if data.metadata_access != ['OPEN_ACCESS'] %}
             {% call com.alert(shape='box', variant='red') %}The catalogue does not enforce metadata access permissions. They will always evaluate to open access (unrestricted).{% endcall %}
           {% endif %}
         </div>
       {% endcall %}
 
       {% call com.dl_item(title='Metadata Access (MAGIC Framework)', id='admin-metadata-access-framework') %}
-        {% call com.alert(shape='side', variant='blue') %}{{ data.metadata_access_framework }}{% endcall %}
+        {% call com.alert(shape='side', variant='blue') %}
+          <ul class="space-y-2">
+            {% for access_level in data.metadata_access_framework %}
+              <li>{{ access_level }}</li>
+            {% endfor %}
+          </ul>
+        {% endcall %}
       {% endcall %}
 
       {% call com.dl_item(title='Resource Access', id='admin-resource-access') %}
-        {% set resource_variant = 'green' if data.resource_access == 'OPEN_ACCESS' else 'red' %}
-        {% call com.alert(shape='side', variant=resource_variant) %}{{ data.resource_access }}{% endcall %}
+        {% set resource_variant = 'green' if data.resource_access == ['OPEN_ACCESS'] else 'red' %}
+        {% call com.alert(shape='side', variant=resource_variant) %}
+          <ul class="space-y-2">
+            {% for access_level in data.resource_access %}
+              <li>{{ access_level }}</li>
+            {% endfor %}
+          </ul>
+        {% endcall %}
       {% endcall %}
 
       {% call com.dl_item(title='Resource Access (MAGIC Framework)', id='admin-resource-access-framework') %}
-        {% call com.alert(shape='side', variant='blue') %}{{ data.resource_access_framework }}{% endcall %}
+        {% call com.alert(shape='side', variant='blue') %}
+          <ul class="space-y-2">
+            {% for access_level in data.resource_access_framework %}
+              <li>{{ access_level }}</li>
+            {% endfor %}
+          </ul>
+        {% endcall %}
       {% endcall %}
 
       {% call com.dl_item(title='Metadata Permissions', id='admin-metadata-permissions') %}

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, cast
 
 from lantern.lib.metadata_library.models.record.elements.common import Constraint, Date, Identifier, Series
 from lantern.lib.metadata_library.models.record.enums import HierarchyLevelCode
-from lantern.lib.metadata_library.models.record.utils.admin import parse_framework_permissions
+from lantern.lib.metadata_library.models.record.utils.admin import permissions_to_framework_presets
 from lantern.models.item.base.elements import Contact, Contacts, Link
 from lantern.models.item.base.elements import Extent as ItemExtent
 from lantern.models.item.base.enums import AccessLevel, Licence, ResourceTypeIcon, ResourceTypeLabel
@@ -118,9 +118,11 @@ class ItemsTab(Tab):
 class DataTab(Tab):
     """Data tab."""
 
-    def __init__(self, restricted: bool, access_level: AccessLevel, distributions: list[RecordDistribution]) -> None:
+    def __init__(
+        self, restricted: bool, access_levels: set[AccessLevel], distributions: list[RecordDistribution]
+    ) -> None:
         self._restricted = restricted
-        self._access_level: AccessLevel = access_level
+        self._access_levels = access_levels
         self._resource_distributions = distributions
         self._supported_distributions = [
             ArcGisFeatureLayer,
@@ -189,9 +191,9 @@ class DataTab(Tab):
         return self._restricted
 
     @property
-    def access_level(self) -> str:
+    def access_levels(self) -> list[str]:
         """Access level for item."""
-        return self._access_level.name
+        return [a.name for a in self._access_levels]
 
     @property
     def items(self) -> list[Distribution]:
@@ -753,8 +755,8 @@ class AdminTab(Tab):
         revision: Link,
         gitlab_issues: list[str],
         restricted: bool,
-        metadata_access: AccessLevel,
-        resource_access: AccessLevel,
+        metadata_access: set[AccessLevel],
+        resource_access: set[AccessLevel],
         admin_meta: AdministrationMetadata | None,
     ) -> None:
         self._trusted = trusted
@@ -838,20 +840,20 @@ class AdminTab(Tab):
         return self._restricted
 
     @property
-    def metadata_access(self) -> str:
-        """Base item metadata access level."""
-        return self._metadata_access.name
+    def metadata_access(self) -> list[str]:
+        """Base item metadata access levels."""
+        return [a.name for a in self._metadata_access]
 
     @property
-    def metadata_access_framework(self) -> str:
+    def metadata_access_framework(self) -> list[str]:
         """
-        Underlying MAGIC Access Permissions Framework preset for metadata permissions.
+        Underlying MAGIC Access Permissions Framework presets for metadata permissions.
 
         Reprocessed from administration metadata directly for transparency/troubleshooting.
         """
         if self._admin_meta is None:
-            return "Undefined (no admin metadata)"
-        return parse_framework_permissions(self._admin_meta.metadata_permissions).value
+            return ["Undefined (no admin metadata)"]
+        return [p.value for p in permissions_to_framework_presets(self._admin_meta.metadata_permissions)]
 
     @property
     def metadata_permissions(self) -> list[str]:
@@ -861,20 +863,20 @@ class AdminTab(Tab):
         return self._dump_permissions(self._admin_meta.metadata_permissions)
 
     @property
-    def resource_access(self) -> str:
-        """Base item resource access level."""
-        return self._resource_access.name
+    def resource_access(self) -> list[str]:
+        """Base item resource access levels."""
+        return [a.name for a in self._resource_access]
 
     @property
-    def resource_access_framework(self) -> str:
+    def resource_access_framework(self) -> list[str]:
         """
-        Underlying MAGIC Access Permissions Framework preset for resource permissions.
+        Underlying MAGIC Access Permissions Framework presets for resource permissions.
 
         Reprocessed from administration metadata directly for transparency/troubleshooting.
         """
         if self._admin_meta is None:
-            return "Undefined (no admin metadata)"
-        return parse_framework_permissions(self._admin_meta.resource_permissions).value
+            return ["Undefined (no admin metadata)"]
+        return [p.value for p in permissions_to_framework_presets(self._admin_meta.resource_permissions)]
 
     @property
     def resource_permissions(self) -> list[str]:

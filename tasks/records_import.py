@@ -148,6 +148,9 @@ def _get_args(
         path = Path(inquirer.path("Import path", path_type=InquirerPath.DIRECTORY, exists=True, default=path))
         context = get_git_commit_context(logger=logger, cat=cat, default_branch=default_branch, defaults=context)
 
+    # fix trailing new line in commit to improve output parameters listing.
+    message = context.message.strip()
+
     msg = "Import path, branch and commit details MUST be set or have Git config defaults (for author identity) for this task."
     if not isinstance(path, Path):
         raise TypeError(msg) from None
@@ -155,7 +158,7 @@ def _get_args(
         raise ValueError(msg) from None
     if not context.title:
         raise ValueError(msg) from None
-    if not context.message:
+    if not message:
         raise ValueError(msg) from None
     if not context.author_name:
         raise ValueError(msg) from None
@@ -163,7 +166,7 @@ def _get_args(
         raise ValueError(msg) from None
 
     logger.debug(context)
-    _context_params = f"--branch '{context.branch}' --title '{context.title}' --message '{context.message}' --author-name '{context.author_name}' --author-email '{context.author_email}'"
+    _context_params = f"--branch '{context.branch}' --title '{context.title}' --message '{message}' --author-name '{context.author_name}' --author-email '{context.author_email}'"
     params = f"task import-records --force --path {path.resolve()} {_context_params}"
     return path, context, params
 

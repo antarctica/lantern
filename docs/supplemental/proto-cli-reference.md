@@ -52,7 +52,8 @@ reindex-search           Recreate catalogue search index
 configure-search         Update catalogue search index settings
 
 # other commands
-esri-item                Sync record details to an Esri item
+esri-item                Apply record details to an AGOL item
+esri-thumbnail           Log details about an AGOL item thumbnail for debugging
 site-invalidate          Invalidate cached content in live site
 upload-thumbnail         Upload an image to the BAS CDN as an item overview thumbnail
 invalidate-thumbnails    Invalidate cached item thumbnails for an item in the BAS CDN
@@ -571,6 +572,21 @@ Examples:
 
 > [!TIP]
 > See the [`esri-record`](#esri-record) command to do the opposite (add an AGOL item to a catalogue record).
+
+### `esri-thumbnail`
+
+Get details of the current thumbnail for an Esri ArcGIS Online item.
+
+```shell
+% task esri-thumbnail --help
+```
+
+Examples:
+
+```shell
+# get the thumbnail file name (within internal structure) and URL to thumbnail including calculated checksum
+% task esri-thumbnail --force --item 1ac1a0965395451aa86e21419f9fe5d6
+```
 
 ### `site-invalidate`
 

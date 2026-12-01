@@ -29,7 +29,7 @@ if TYPE_CHECKING:
 
 def _get_cli_args() -> dict:
     """Get command line arguments."""
-    parser = ArgumentParser(description="Sync record details to an Esri item.")
+    parser = ArgumentParser(description="Apply record details to an AGOL item.")
     parser.add_argument(
         "--source",
         type=str,
@@ -95,6 +95,7 @@ def _sync_item(
     cat: BasCatalogue,
     arc: ArcGisClient,
     admin_keys: AdministrationKeys,
+    public_user: str,
     item_id: str,
     file_identifier: str,
     branch: str | None = None,
@@ -116,7 +117,7 @@ def _sync_item(
     if not diff:
         logger.info("Target item %s == %s, skipping.", target_item.id, source_record.file_identifier)
         return
-    logger.info("Target item {target_item.id} != {source_record.file_identifier}, updating...")
+    logger.info("Target item %s != %s, updating...", target_item.id, source_record.file_identifier)
     logger.info(list(diff.keys()))
 
     changed = arc.sync_item(source=source_item, target=target_item, allow_sharing_change=True)
@@ -124,6 +125,8 @@ def _sync_item(
         _dump_arcgis_item(logger=logger, output_path=Path("agol-item-backups"), item=original_target)
 
     if target_item.sharing_level != ArcGisSharingLevel.EVERYONE:
+        return
+    if target_item.owner == public_user:
         return
     if not inquirer.confirm(message="Target is public, reassign to publishing user?", default=True):
         return
@@ -137,12 +140,14 @@ def main() -> None:
     arc_client = ArcGisClient(
         logger=logger, app_client_id=config.AGOL_CLIENT_ID, app_client_secret=config.AGOL_CLIENT_SECRET
     )
+    public_user = "BritishAntarcticSurvey"
 
     _sync_item(
         logger=logger,
         cat=catalogue,
         arc=arc_client,
         admin_keys=config.ADMIN_METADATA_KEYS,
+        public_user=public_user,
         item_id=args["target_id"],
         file_identifier=args["source_id"],
         branch="changeset/MAGIC/data-management.84",

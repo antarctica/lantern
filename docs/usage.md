@@ -67,12 +67,50 @@ Then follow a [Publishing Workflow](#publishing-workflows).
 
 ### Uploading record thumbnails
 
-To upload an image for use as an 'overview' thumbnail and include in a resource:
+To upload an 'overview' thumbnail and include in a resource:
 
 - copy a source image to the `artefacts/` directory (by default/convention)
 - run the [`upload-thumbnail`](/docs/supplemental/proto-cli-reference.md#check-artefacts) command
 
 Then follow a [Publishing Workflow](#publishing-workflows).
+
+To upload an 'overview-agol' thumbnail to include in a resource and in a linked [ArcGIS Item](#updating-arcgis-items):
+
+- manually upload the source image to the relevant location within the BAS CDN AWS S3 bucket
+- run `sha1sum` to generate a hash for the original image
+- add a new `graphic_overviews` item to the record {1}
+- [Sync](#updating-arcgis-items) the record with the relevant ArcGIS item
+- run the [`esri-thumbnail`](/docs/supplemental/proto-cli-reference.md#esri-thumbnail) command to get thumbnail details
+- run the [`select-records`](/docs/supplemental/proto-cli-reference.md#select-records) command to re-select the record
+- manually update the graphic overview item `href` to include the `sha1Agol` value as a query parameter, based on the
+  `sha1` parameter from thumbnail details {2}
+- [Publish](#publishing-workflows) or [Import](#importing-records) the source catalogue record
+
+{1}
+
+```json
+{
+"identifier": "overview-agol",
+"href": "https://cdn.web.bas.ac.uk/add-catalogue/0.0.0/img/items/.../overview-agol.png?sha1=123",
+"description": "General overview of resource formatted for ArcGIS Online",
+"mime_type": "image/png"
+}
+```
+
+{2}
+
+Where `esri-thumbnail` returns a URL, such as
+`https://www.arcgis.com/sharing/rest/content/items/.../info/thumbnail/ago_downloaded.png?sha1=abc&w=400`, update the
+graphic overview to:
+
+```json
+{
+"identifier": "overview-agol",
+"href": "https://cdn.web.bas.ac.uk/add-catalogue/0.0.0/img/items/.../overview-agol.png?sha1=123&sha1Agol=abc",
+"description": "General overview of resource formatted for ArcGIS Online",
+"mime_type": "image/png"
+}
+```
 
 ### Depositing record artefacts
 

@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 def _get_cli_args() -> tuple[bool, Path, Path | None, str | None]:
     """Get command line arguments."""
-    parser = ArgumentParser(description="Add distribution options to a record for an Esri ArcGIS item.")
+    parser = ArgumentParser(description="Add distribution options for an AGOL item as to a record.")
     parser.add_argument(
         "--force",
         "-f",

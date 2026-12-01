@@ -136,7 +136,7 @@ retire-record = { cmd = "python -m tasks.record_retire", help = "Indicate a reco
 issues-record = { cmd = "python -m tasks.record_issues", help = "Set GitLab issues for a record"}
 admin-record = { cmd = "python -m tasks.record_dump_admin", help = "View administrative metadata for a record" }
 restrict-record = { cmd = "python -m tasks.record_permissions", help = "Set access permissions/constraints for a record" }
-esri-record = { cmd = "python -m tasks.record_esri", help = "Add Esri item distribution options to a record" }
+esri-record = { cmd = "python -m tasks.record_esri", help = "Add distribution options for an AGOL item as to a record" }
 # fake CLI (multiple records)
 select-records = { cmd = "python -m tasks.records_select", help = "Copy records from cache to import directory for editing" }
 zap-records = { cmd = "python -m tasks.records_zap", help = "Process Zap ⚡️ authored records from import directory" }
@@ -155,7 +155,8 @@ deposit-artefacts = { cmd = "python -m tasks.artefacts_deposit", help = "Deposit
 reindex-search = { cmd = "python -m tasks.search_reindex", help = "Recreate catalogue search index" }
 configure-search = { cmd = "python -m tasks.search_configure", help = "Update catalogue search index settings" }
 # fake CLI (other)
-esri-item = { cmd = "python -m tasks.esri_item", help = "Sync record details to an Esri item" }
+esri-item = { cmd = "python -m tasks.esri_item", help = "Apply record details to an AGOL item" }
+esri-thumbnail = { cmd = "python -m tasks.esri_thumbnail", help = "Log details about an AGOL item thumbnail for debugging" }
 site-invalidate = { cmd = "python -m tasks.site_invalidate", help = "Invalidate cached content in live site" }
 upload-thumbnail = { cmd = "python -m tasks.thumbnail_upload", help = "Upload an image to the BAS CDN as a record graphic overview" }
 invalidate-thumbnails = { cmd = "python -m tasks.thumbnail_invalidate", help = "Invalidate cached item thumbnails for an item in the BAS CDN" }

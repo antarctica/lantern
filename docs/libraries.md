@@ -425,9 +425,6 @@ However, as original thumbnails are post-processed by ArcGIS Portal/Online when 
 (calculated outside of Arc), will never match the target item (even where the target represents the same resource).
 To work around this, an additional `sha1Agol` query parameter is used to record a known accurate value.
 
-> [!TIP]
->
-
 The `thumbnailurl` ArcGIS Python SDK class property is used to hold the computed (for target items) or pre-determined
 (for source records) image URLs containing sha1 values. Normally this property is only set when creating a thumbnail
 from an item. This property is not part of the general item representation (used by the Rest API for example) and is
@@ -435,7 +432,7 @@ otherwise unused.
 
 > [!NOTE]
 > Due to this system, only the `sha1Agol` value is used to compare item thumbnails. If the underlying image is changed,
-> and the SHA1 values are not, the sync process will not determine the thumbnail needs to be replaced.
+> and the SHA1 values are not, the `sync_item()` method will not determine the thumbnail needs to be replaced.
 
 #### ArcGIS item property limitations
 

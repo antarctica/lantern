@@ -25,7 +25,9 @@ Wherever possible, a reference to an issue in the project issue tracker should b
 * 'AIR-UNIT-TEAM' and 'FOM-TEAM' well known access permissions presets
 * Support for access permissions combinations
 * `esri-thumbnail` development task to report details about a current ArcGIS item thumbnail
-* usage instructions for setting ArcGIS item thumbnails from a record
+* Usage instructions for setting ArcGIS item thumbnails from a record
+* Usage instructions for updating underlying records managed via a non-interactive publishing workflow
+* Instructions for installing project as a Python dependency in other projects
 
 ### Changed
 

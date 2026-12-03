@@ -275,11 +275,14 @@ Set access permissions, and optionally access constraints, for a record.
 > the generated command if needed.
 
 > [!NOTE]
-> Resource access permissions are limited to well-known presets from the MAGIC Access Permissions Framework.
+> Resource access permissions are limited to one well-known preset from the MAGIC Access Permissions Framework.
 >
 > Metadata access permissions are locked to the Open Access well-known preset as restricted metadata is not supported.
->
-> Multiple access constraints are not supported.
+
+> [!NOTE]
+> Setting multiple access constraints is not supported by this task. Where this is needed manually configure a record's
+> permissions using the underlying
+> [`framework_presets_to_permissions()`](/docs/libraries.md#administration-access-permissions) method.
 
 > [!WARNING]
 > Where the `--force` and `--constraints` flags are both set, a single existing constraint will be overwritten.

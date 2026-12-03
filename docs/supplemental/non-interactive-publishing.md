@@ -21,6 +21,36 @@ To update records as needed:
 1. call the [Non-Interactive Publishing](/docs/contrib.md#non-interactive-publishing-workflow) contrib module with the
    required arguments and valid [Configuration](/docs/config.md#config-options)
 
+<!-- pyml disable md028 -->
+> [!WARNING]
+> Routine changes SHOULD be made against a relevant branch for each workflow, not the default branch (i.e. `main`) as
+> this will cause clients to frequent rebuild local caches.
+
+> [!NOTE]
+> Typical routine changes target a subset of properties, such as revision dates, edition, extents and distribution
+> options (though this is not an enforced allowed/restricted list).
+<!-- pyml enable md028 -->
+
+## Manually updating records
+
+> [!NOTE]
+> This is an advanced topic and SHOULD NOT be used frequently within an automated workflow.
+
+To manually update a record within a branch managed via automation:
+
+> [!WARNING]
+> Check any changes will not break any automation (i.e. removing or changing an updated or relied upon property).
+
+- [Update](/docs/usage.md#updating-records) records, ensuring to select records from the relevant workflow branch
+- [Import](/docs/usage.md#importing-records) the record, ensuring to target the relevant workflow branch
+
+This will not update the (original) record from the default branch (created during [Bootstrapping](#bootstrapping).
+Depending on the nature of the change you MAY wish to manually merge the workflow branch back into the default branch.
+
+> [!TIP]
+> Automation scripts will automatically recreate the workflow-branch when next triggered via
+> [Routine Usage](#routine-usage).
+
 ### Publishing script
 
 If you are using the BAS central workstations, and have access to
@@ -30,7 +60,7 @@ you can use the `/data/magic/projects/lantern/live/tasks/pub-cat` script to publ
 For example:
 
 > [!NOTE]
-> Change `SITE`, `PROJECT` and `PROJECT_SLUG` to relevant values.
+> Change `SITE`, `PROJECT`, `PROJECT_SLUG` and `WORKFLOW_SLUG` to relevant values.
 
 ```shell
 #!/usr/bin/env bash
@@ -41,7 +71,7 @@ set -e -u -o pipefail
 /data/magic/projects/lantern/prod/tasks/pub-cat \
 --site "live" \
 --path "/path/to/records" \
---changeset-base "auto-$PROJECT_SLUG" \
+--changeset-base "auto-$WORKFLOW_SLUG" \
 --changeset-title "$PROJECT routine updates" \
 --changeset-message "..." \
 --commit-title "$PROJECT routine update" \

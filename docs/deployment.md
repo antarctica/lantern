@@ -10,6 +10,38 @@ This application is distributed as a Python (Pip) package.
 > [!TIP]
 > The package can be built manually by running the `build` [Development Task](/docs/dev.md#development-tasks).
 
+### Using Python package as a dependency
+
+To install this package as a dependency in other projects using `uv`:
+
+- add an index in `pyproject.toml` {1}
+- install the package {2}
+
+> [!TIP]
+> If using a default package cooldown, this package needs to be excluded as the GitLab package registry does not provide
+> publishing times for packages {3}.
+
+{1}
+
+```toml
+[[tool.uv.index]]
+name = "lantern"
+url = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/simple"
+```
+
+{2}
+
+```text
+% uv add lantern --index lantern
+```
+
+{3}
+
+```toml
+[tool.uv.exclude-newer-package]
+lantern = false  # GitLab hosted packages don't support publish times
+```
+
 ## Environment module
 
 This application is deployed as a custom [Environment Module](https://modules.readthedocs.io) on the BAS central

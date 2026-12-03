@@ -319,6 +319,7 @@ Previous upgrades for reference:
 All changes except minor tweaks (typos, comments, etc.) MUST:
 
 - be included in the [Change Log](/CHANGELOG.md)
+- comply with the [Linting](#linting) and [Testing](#testing) requirements as enforced in [CI](#continuous-integration)
 
 ### Conventions
 
@@ -699,12 +700,9 @@ Default options are used. Type checks are run automatically in [Continuous Integ
 via [Prek](#prek).
 
 <!-- pyml disable md028 -->
-> [!IMPORTANT]
-> Ty is an experimental tool and includes many false positive findings.
->
-> Known-positive findings are frequently ignored, where it would require effort to fix, as a pragmatic/lax approach.
->
-> A stricter approach may be adopted as `ty` matures, and/or specific bugs are fixed.
+> [!NOTE]
+> Effort SHOULD be made to fix typing issues, unless this would require significant changes for limited benefit, judged
+> on a case-by-case and pragmatic basis. Known false positive findings MAY be ignored, inline or via `pyproject.toml`.
 
 > [!TIP]
 > To check types manually run the `types` [Development Task](#development-tasks).
@@ -716,8 +714,15 @@ via [Prek](#prek).
 set in [`pyproject.toml`](/pyproject.toml). Linting checks are run automatically in
 [Continuous Integration](#continuous-integration) and via [Prek](#prek).
 
+<!-- pyml disable md028 -->
+> [!NOTE]
+> Effort SHOULD be made to fix linting issues, unless this would require significant changes for limited benefit, or rules
+> are judged to offer limited benefit, are unworkable or unable, and/or cause negative consequences. Findings MAY be
+> ignored either inline or via `pyproject.toml` as appropriate.
+
 > [!TIP]
 > To check linting manually run the `lint` [Development Task](#development-tasks), for formatting run the `format` task.
+<!-- pyml enable md028 -->
 
 ### Static security analysis
 

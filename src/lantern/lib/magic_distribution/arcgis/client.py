@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import hashlib
 from datetime import UTC, datetime
-from functools import cached_property
+from functools import cached_property, partial
 from http import HTTPMethod
 from io import BytesIO
+from json import JSONDecodeError
 from typing import TYPE_CHECKING, Any, NamedTuple
 from urllib.parse import parse_qs, urlparse
 
@@ -20,6 +21,7 @@ from lantern.lib.magic_distribution.arcgis.models.artefact import ArtefactArcGis
 from lantern.lib.magic_distribution.arcgis.utils import (
     HTTPArcGISTokenAuth,
     check_arcgis_error,
+    geojson_constructor,
     normalise_arcgis_html,
     sharing_level_parameters,
     snake_to_camel_case,
@@ -172,8 +174,14 @@ class ArcGisClient:
         data = self._fetch_fs_layer_info(service_endpoint=service_endpoint, layer_id=layer_id)
         return datetime.fromtimestamp(timestamp=int(data["editingInfo"]["dataLastEditDate"]) / 1000, tz=UTC)
 
-    def fetch_fs_layer_features_geojson(self, service_endpoint: str, layer_id: int = 0) -> FeatureCollection:
-        """Fetch all features in a layer within an ArcGIS feature service as a GeoJSON feature collection."""
+    def fetch_fs_layer_features_geojson(
+        self, service_endpoint: str, layer_id: int = 0, precision: int = 6
+    ) -> FeatureCollection:
+        """
+        Fetch all features in a layer within an ArcGIS feature service as a GeoJSON feature collection.
+
+        Supports optional geometry precision to support comparisons etc.
+        """
         url = f"{service_endpoint}/{layer_id}/query"
         self._logger.info("Fetching features as geojson for service layer: %s", url)
         res = self._request(
@@ -182,14 +190,13 @@ class ArcGisClient:
             params={"where": "1=1", "outFields": "*", "returnGeometry": "true", "returnIdsOnly": "false"},
             format_="geojson",
         )
-        data = res.json()
 
         try:
-            fc = FeatureCollection(**data)
-        except TypeError as e:
+            fc = res.json(object_hook=partial(geojson_constructor, precision=precision))
+        except JSONDecodeError as e:
             msg = "GeoJSON parse error"
             raise ValueError(msg) from e
-        if not fc.is_valid:
+        if not isinstance(fc, FeatureCollection) or not fc.is_valid:
             msg = "GeoJSON parse error"
             raise ValueError(msg) from None
 

@@ -4,6 +4,7 @@ from json import JSONDecodeError
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 
+from geojson import GeoJSON
 from lxml.html import HTMLParser
 from lxml.html import fragment_fromstring as html_fromstring
 from lxml.html import tostring as html_tostring
@@ -113,3 +114,13 @@ def sharing_level_parameters(sharing_level: SharingLevel) -> dict[str, tuple]:
         sharing["everyone"] = True
         sharing["org"] = True
     return {k: (None, v) for k, v in sharing.items()}
+
+
+def geojson_constructor(obj: dict[str, object], *, precision: int) -> dict[str, object]:
+    """Construct GeoJSON objects at the requested coordinate precision."""
+    if (
+        obj.get("type") in ("Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon")
+        and "coordinates" in obj
+    ):
+        obj = {**obj, "precision": precision}
+    return GeoJSON.to_instance(obj)

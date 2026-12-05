@@ -4,6 +4,7 @@ from urllib.parse import parse_qs
 
 import pytest
 import requests
+from geojson import Feature, GeoJSON, LineString, MultiPolygon, Point
 from pytest_httpserver import HTTPServer, RequestMatcher
 from werkzeug import Response
 
@@ -14,6 +15,7 @@ from lantern.lib.magic_distribution.arcgis.utils import (
     HTTPArcGISTokenAuth,
     check_arcgis_error,
     ensure_query_param,
+    geojson_constructor,
     normalise_arcgis_html,
     sharing_level_parameters,
     snake_to_camel_case,
@@ -108,6 +110,43 @@ class TestUtils:
             return
         with pytest.raises(expected):
             check_arcgis_error(result)
+
+    @pytest.mark.parametrize(
+        ("obj", "precision", "expected_type", "expected_coordinates"),
+        [
+            (
+                {"type": "Point", "coordinates": [1.23456, 2.34567]},
+                2,
+                Point,
+                [1.23, 2.35],
+            ),
+            (
+                {"type": "LineString", "coordinates": [[1.234567, 2.345678], [3.45678, 4.56789]]},
+                6,
+                LineString,
+                [[1.234567, 2.345678], [3.45678, 4.56789]],
+            ),
+            (
+                {
+                    "type": "MultiPolygon",
+                    "coordinates": [[[[1.234567890, 2.345678901], [3.456789012, 4.567890123]]]],
+                },
+                8,
+                MultiPolygon,
+                [[[[1.23456789, 2.34567890], [3.45678901, 4.56789012]]]],
+            ),
+            ({"type": "Feature", "geometry": None, "properties": {}}, 0, Feature, None),
+        ],
+    )
+    def test_geojson_constructor(
+        self, obj: dict, precision: int, expected_type: type[GeoJSON], expected_coordinates: list | None
+    ):
+        """Can construct GeoJSON objects and round geometry coordinates to the requested precision."""
+        result = geojson_constructor(obj, precision=precision)
+
+        assert isinstance(result, expected_type)
+        if expected_coordinates is not None:
+            assert result["coordinates"] == expected_coordinates
 
 
 class TestHTTPArcGISTokenAuth:

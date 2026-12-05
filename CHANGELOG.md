@@ -28,6 +28,7 @@ Wherever possible, a reference to an issue in the project issue tracker should b
 * Usage instructions for setting ArcGIS item thumbnails from a record
 * Usage instructions for updating underlying records managed via a non-interactive publishing workflow
 * Instructions for installing project as a Python dependency in other projects
+* Optional geometry precision selection when fetching feature services as GeoJSON in ArcGIS distribution client
 
 ### Changed
 

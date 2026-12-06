@@ -14,25 +14,32 @@ This application is distributed as a Python (Pip) package.
 
 To install this package as a dependency in other projects using `uv`:
 
-- add an index in `pyproject.toml` {1}
-- install the package {2}
+- add the dependency, index and source pairing in `pyproject.toml` {1}
+- install the package
 
 > [!TIP]
-> If using a default package cooldown, this package needs to be excluded as the GitLab package registry does not provide
-> publishing times for packages {3}.
+> If using a default package cooldown, this package needs to be excluded as the GitLab package registry does not
+> provide publishing times for packages {3}.
 
 {1}
 
 ```toml
+dependencies = [
+    "lantern >= 0.16.0",
+]
+
 [[tool.uv.index]]
 name = "lantern"
 url = "https://gitlab.data.bas.ac.uk/api/v4/projects/1355/packages/pypi/simple"
+
+[tool.uv.sources]
+lantern = { index = "lantern" }
 ```
 
 {2}
 
 ```text
-% uv add lantern --index lantern
+% uv sync
 ```
 
 {3}

@@ -17,16 +17,6 @@ if TYPE_CHECKING:
     from requests import PreparedRequest
 
 
-def ensure_query_param(url: str, name: str, value: str) -> str:
-    """Ensure a URL contains a given query parameter."""
-    parts = urlsplit(url)
-    query = parse_qs(parts.query, keep_blank_values=True)
-    if name not in query:
-        query[name] = [value]
-        return urlunsplit(parts._replace(query=urlencode(query, doseq=True)))
-    return url
-
-
 class HTTPArcGISTokenAuth(AuthBase):
     """
     ArcGIS bearer token for Requests auth.
@@ -49,6 +39,16 @@ class ArcGISRequestError(Exception):
 
 class ArcGISAuthError(Exception):
     """Represents an authentication related application error returned by an ArcGIS endpoint."""
+
+
+def ensure_query_param(url: str, name: str, value: str) -> str:
+    """Ensure a URL contains a given query parameter."""
+    parts = urlsplit(url)
+    query = parse_qs(parts.query, keep_blank_values=True)
+    if name not in query:
+        query[name] = [value]
+        return urlunsplit(parts._replace(query=urlencode(query, doseq=True)))
+    return url
 
 
 def check_arcgis_error(response: requests.Response) -> None:

@@ -14,6 +14,7 @@ from authlib.integrations.requests_client import OAuth2Session
 from authlib.oauth2.rfc7523 import ClientSecretJWT
 from geojson import FeatureCollection
 from lxml import etree
+from requests import Response
 
 from lantern.lib.magic_distribution.arcgis.gis.dataclasses import Item, ItemProperties
 from lantern.lib.magic_distribution.arcgis.gis.enums import SharingLevel
@@ -108,7 +109,7 @@ class ArcGisClient:
         self._logger.info("Token acquired")
         return token["access_token"]
 
-    def _request(self, method: HTTPMethod, url: str, format_: str | None = "json", **kwargs: Any) -> requests.Response:
+    def _request(self, method: HTTPMethod, url: str, format_: str | None = "json", **kwargs: Any) -> Response:
         """Make HTTP request with default content-type, authentication and error handling."""
         timeout = kwargs.pop("timeout", self._timeout)
         params = kwargs.pop("params", {})

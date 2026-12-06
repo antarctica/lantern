@@ -401,9 +401,9 @@ class MagicResourceDistributionClient:
 
     def _upload_small_file(self, artefact: ArtefactFile, drive_path: str) -> dict:
         """
-        Upload small file using simple upload (for files <= 250MB).
+        Upload a small file using a simple upload (for files <= 250MB).
 
-        Returns the uploaded drive item.
+        Returns the uploaded Drive Item.
         """
         self._logger.info("Uploading artefact file '%s' directly", artefact.name)
         file_url = f"{self._graph_base}/drives/{self._drive_id}/root:/{drive_path}"
@@ -413,9 +413,9 @@ class MagicResourceDistributionClient:
 
     def _upload_large_file(self, artefact: ArtefactFile, drive_path: str) -> dict:
         """
-        Upload large file using upload session (for files > 250MB).
+        Upload a large file using an upload session (for files > 250MB).
 
-        Returns the uploaded drive item.
+        Returns the uploaded Drive Item.
         """
         self._logger.info("Uploading artefact file '%s' via chunked session", artefact.name)
         file_url = f"{self._graph_base}/drives/{self._drive_id}/root:/{drive_path}"
@@ -456,13 +456,13 @@ class MagicResourceDistributionClient:
 
     def _upload_artefact(self, artefact: ArtefactFile, unrestricted: bool) -> ArtefactSharePointFile:
         """
-        Upload a file artefact to an existing resource folder within Drive and set required metadata.
+        Upload a file artefact to an existing resource folder within a Drive and set required metadata.
 
         Uses simple upload for files <= 250MB, upload sessions for larger files.
 
         Returns the uploaded artefact with an access URL.
 
-        Will crash where the resource directory does not exist. Call `_create_resource_folder()` first or ideally
+        Will error where the resource directory does not exist. Call `_create_resource_folder()` first or ideally
         `deosit_artefact()` for an e2e upload.
         """
         self._logger.info("Ensuring artefact file '%s' is uploaded", artefact.name)

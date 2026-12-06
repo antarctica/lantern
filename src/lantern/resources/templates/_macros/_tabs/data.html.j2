@@ -2,10 +2,10 @@
 
 {% macro item(data) %}
   {% call com.item_border(classes="grid grid-cols-1 lg:grid-cols-[44%_28%_28%] gap-y-2 items-center data-option") %}
-    <div class="text-center lg:text-left"><span>{{ data.label }}</span></div>
+    <div class="text-center lg:text-left"><span>{{ data.label_fmt }}</span></div>
     <div class="text-center">{{ data.size }}</div>
     <div class="text-center lg:text-right">{{ action(data) }}</div>
-    {% if data.description %}<aside class="lg:col-span-3 text-sm text-grey-500 dark:text-grey-300 text-center lg:text-left">{{ data.description }}</aside>{% endif %}
+    {% if data.description %}<aside class="lg:col-span-3 text-sm text-grey-500 dark:text-grey-300 text-center lg:text-left">{% call com.prose() %}{{ data.description_fmt }}{% endcall %}</aside>{% endif %}
     {% if data.access_target %}
       <noscript class="lg:col-span-3"><div class="pt-2">{{ panel(data) }}</div></noscript>
       <div id="{{ data.access_target | replace("#", "") }}" class="lg:col-span-3 hidden print:block pt-2">

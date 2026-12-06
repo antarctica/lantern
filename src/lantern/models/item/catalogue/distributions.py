@@ -8,7 +8,10 @@ from urllib.parse import parse_qsl, unquote, urlencode, urlparse, urlunparse
 
 from humanize import naturalsize
 
+from lantern.lib.magic_distribution.arcgis.models.artefact import ArtefactArcGisService
+from lantern.lib.magic_distribution.formats import ArtefactFormats
 from lantern.models.item.base.elements import Link
+from lantern.models.item.base.utils import md_as_html_unwrapped
 from lantern.models.item.catalogue.enums import DistributionType
 
 if TYPE_CHECKING:
@@ -63,15 +66,24 @@ class Distribution(ABC):
         ...
 
     @property
+    def label_fmt(self) -> str:
+        """Label with Markdown formatting encoded as HTML."""
+        return md_as_html_unwrapped(self.label, render_blocks=False)
+
+    @property
     @abstractmethod
     def description(self) -> str | None:
         """
         Optional hint or additional context.
 
-        Values are not visible on mobile due to using a hover tooltip.
         For detailed information, use an action that opens an info box or similar.
         """
         ...
+
+    @property
+    def description_fmt(self) -> str | None:
+        """Optional description with Markdown formatting, if present, encoded as HTML."""
+        return None if self.description is None else md_as_html_unwrapped(self.description)
 
     @property
     @abstractmethod
@@ -132,13 +144,34 @@ class ArcGisDistribution(Distribution, ABC):
 
     @property
     def label(self) -> str:
-        """Generic label based on layer type."""
+        """
+        Generic label based on layer type.
+
+        Allows a custom value to give context (where multiple options of the same type are included in a record for
+        example). Evaluates to the conventional default value set by ArcGIS artefacts for consistency.
+        """
+        value = self._layer.transfer_option.online_resource.title
+        if value and value != ArtefactArcGisService.transfer_opt_title:
+            return value
         return self.format_type.value
 
     @property
-    def description(self) -> None:
-        """Not applicable as info box provides additional context."""
-        return None
+    def description(self) -> str | None:
+        """
+        Optional hint or additional context, in addition to info box.
+
+        Allows for a custom value to give context (where multiple options of the same type are included in a record for
+        example), as the contents of the information box shown are fixed and type specific.
+
+        Evaluates to None where the conventional default value set by ArcGIS artefacts is used to avoid clutter.
+        """
+        value = self._layer.transfer_option.online_resource.description
+        if not self._layer.format or not self._layer.format.href:
+            return value
+
+        format_label = ArtefactFormats.get_by_registration(self._layer.format.href).label
+        default = ArtefactArcGisService.transfer_opt_description_item(format_label)
+        return None if value == default else value
 
     @property
     def size(self) -> str:

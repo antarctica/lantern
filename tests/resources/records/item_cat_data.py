@@ -422,6 +422,105 @@ distributions = {
             )
         ),
     ),
+    "ArcGIS Feature Layer (custom context)": Distribution(
+        distributor=Contact(
+            organisation=ContactIdentity(
+                name="Environmental Systems Research Institute", href="https://ror.org/0428exr50", title="ror"
+            ),
+            address=Address(
+                delivery_point="380 New York Street",
+                city="Redlands",
+                administrative_area="California",
+                postal_code="92373",
+                country="United States of America",
+            ),
+            online_resource=OnlineResource(
+                href="https://www.esri.com",
+                title="GIS Mapping Software, Location Intelligence & Spatial Analytics | Esri",
+                description="Corporate website for Environmental Systems Research Institute (ESRI).",
+                function=OnlineResourceFunctionCode.INFORMATION,
+            ),
+            role={ContactRoleCode.DISTRIBUTOR},
+        ),
+        format=Format(
+            format=DistributionType.ARCGIS_FEATURE_LAYER.value,
+            href="https://metadata-resources.data.bas.ac.uk/media-types/x-service/arcgis+layer+feature",
+        ),
+        transfer_option=TransferOption(
+            online_resource=OnlineResource(
+                href="xc",
+                function=OnlineResourceFunctionCode.INFORMATION,
+                title="Caw ca caw, caw ca caw, caw ca caw!",
+                description="Probably out there without a flipper, swimming around in a circle, freaking out his whole family.",
+            )
+        ),
+    ),
+    "ArcGIS Feature Service (custom context)": Distribution(
+        distributor=Contact(
+            organisation=ContactIdentity(
+                name="Environmental Systems Research Institute", href="https://ror.org/0428exr50", title="ror"
+            ),
+            address=Address(
+                delivery_point="380 New York Street",
+                city="Redlands",
+                administrative_area="California",
+                postal_code="92373",
+                country="United States of America",
+            ),
+            online_resource=OnlineResource(
+                href="https://www.esri.com",
+                title="GIS Mapping Software, Location Intelligence & Spatial Analytics | Esri",
+                description="Corporate website for Environmental Systems Research Institute (ESRI).",
+                function=OnlineResourceFunctionCode.INFORMATION,
+            ),
+            role={ContactRoleCode.DISTRIBUTOR},
+        ),
+        format=Format(
+            format=DistributionType.ARCGIS_FEATURE_LAYER.value.replace("Layer", "Service"),
+            href="https://metadata-resources.data.bas.ac.uk/media-types/x-service/arcgis+service+feature",
+        ),
+        transfer_option=TransferOption(
+            online_resource=OnlineResource(
+                href="xc",
+                function=OnlineResourceFunctionCode.DOWNLOAD,
+                title="ArcGIS Online",  # default values (needed to pair with layer)
+                description="Access information as an ArcGIS feature service.",  # default values (needed to pair with layer)
+            )
+        ),
+    ),
+    "ArcGIS Web Map (custom context)": Distribution(
+        distributor=Contact(
+            organisation=ContactIdentity(
+                name="Environmental Systems Research Institute", href="https://ror.org/0428exr50", title="ror"
+            ),
+            address=Address(
+                delivery_point="380 New York Street",
+                city="Redlands",
+                administrative_area="California",
+                postal_code="92373",
+                country="United States of America",
+            ),
+            online_resource=OnlineResource(
+                href="https://www.esri.com",
+                title="GIS Mapping Software, Location Intelligence & Spatial Analytics | Esri",
+                description="Corporate website for Environmental Systems Research Institute (ESRI).",
+                function=OnlineResourceFunctionCode.INFORMATION,
+            ),
+            role={ContactRoleCode.DISTRIBUTOR},
+        ),
+        format=Format(
+            format=DistributionType.ARCGIS_WEB_MAP.value,
+            href="https://metadata-resources.data.bas.ac.uk/media-types/x-service/arcgis+web+map",
+        ),
+        transfer_option=TransferOption(
+            online_resource=OnlineResource(
+                href="wmc",
+                function=OnlineResourceFunctionCode.INFORMATION,
+                title="Bob Loblaw Law Blog (... map).",
+                description="The... something of my ways. Wisdom? It's probably wisdom.",
+            )
+        ),
+    ),
     "CSV": _make_dist_opt_for_artefact(path=Path("csv/sample.csv"), fake_size=12 * 1024),
     "FPL": _make_dist_opt_for_artefact(path=Path("fpl/sample.fpl"), fake_size=12 * 1024 * 1024),
     "GeoPackage": _make_dist_opt_for_artefact(

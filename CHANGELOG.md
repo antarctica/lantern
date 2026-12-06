@@ -30,10 +30,14 @@ Wherever possible, a reference to an issue in the project issue tracker should b
 * Instructions for installing project as a Python dependency in other projects
 * Optional geometry precision selection when fetching feature services as GeoJSON in ArcGIS distribution client
 * Remove artefact method in MAGIC resource distribution SharePoint client
+* Option to use custom titles and descriptions in ArcGIS distribution options to give additional context
+* Supporting Markdown formatting in distribution option titles and descriptions
+* Option to restrict rendering block elements (headings, tables, etc.) using the Markdown to HTML base item utility
 
 ### Changed
 
 * Improving `esri-item` development task to better handle public permissions
+* Preventing block elements rendering in base item titles, summaries and citations and item summary titles and purpose
 
 ## [0.16.1] - 2026-11-18
 

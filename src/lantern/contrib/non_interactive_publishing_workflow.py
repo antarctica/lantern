@@ -41,6 +41,7 @@ class Args:
     author_email: str
     # other
     webhook: str | None = None
+    use_cache: bool = True
 
 
 def _parse_records(logger: logging.Logger, search_path: Path) -> dict[Path, Record]:
@@ -67,13 +68,15 @@ def _parse_records(logger: logging.Logger, search_path: Path) -> dict[Path, Reco
 
 
 def _filter_records(
-    logger: logging.Logger, cat: BasCatalogue, branch: str, record_paths: dict[Path, Record]
+    logger: logging.Logger, cat: BasCatalogue, branch: str, use_cache: bool, record_paths: dict[Path, Record]
 ) -> dict[Path, Record]:
     """Filter out records that have not changed compared to the remote store."""
     records_ = {}
     for _path, record in record_paths.items():
         try:
-            existing_record = cat.repo.select_record(file_identifier=record.file_identifier, branch=branch)
+            existing_record = cat.repo.select_record(
+                file_identifier=record.file_identifier, branch=branch, cached=use_cache
+            )
             if record.dumps() == existing_record.dumps():
                 logger.info("Record '%s' is the same as stored version, skipping.", record.file_identifier)
                 continue
@@ -97,7 +100,9 @@ def _reduce_records(logger: logging.Logger, cat: BasCatalogue, args: Args) -> di
     """Reduce a set of records to be committed to exclude unchanged (existing) records."""
     logger.info("Importing records from '%s' to '%s", args.path.resolve(), args.changeset_base)
     record_paths = _parse_records(logger=logger, search_path=args.path)
-    return _filter_records(logger=logger, cat=cat, branch=args.changeset_base, record_paths=record_paths)
+    return _filter_records(
+        logger=logger, cat=cat, branch=args.changeset_base, use_cache=args.use_cache, record_paths=record_paths
+    )
 
 
 def _ensure_changeset(logger: logging.Logger, cat: BasCatalogue, args: Args) -> str:
@@ -130,6 +135,7 @@ def _commit_records(
             author_email=args.author_email,
             branch=args.changeset_base,
         ),
+        use_cache=args.use_cache,
     )
     _clean_input_records(logger=logger, record_paths=records, results=results)
     logger.info("%s records imported.", len(results.new_identifiers) + len(results.updated_identifiers))
@@ -159,6 +165,7 @@ def _publish_records(
             RecordIsoHtmlOutput,
             RedirectsOutput,
         ],
+        use_cache=args.use_cache,
     )
 
     logger.info("Records published:")
@@ -196,7 +203,7 @@ def _run(logger: logging.Logger, config: Config, args: Args) -> None:
     catalogue = BasCatalogue(logger=logger, config=config, s3=s3)
 
     records = _reduce_records(logger=logger, cat=catalogue, args=args)
-    if len(records) < 1:
+    if not records:
         logger.info("No new or updated records to commit, exiting.")
         return
 
@@ -204,6 +211,10 @@ def _run(logger: logging.Logger, config: Config, args: Args) -> None:
     commit = _commit_records(logger=logger, config=config, cat=catalogue, records=records, args=args)
 
     identifiers = set(commit.new_identifiers + commit.updated_identifiers)
+    if not identifiers:
+        logger.info("No records committed, exiting.")
+        return
+
     base_url = config.BASE_URL_TESTING if args.env == "testing" else config.BASE_URL_LIVE
     _publish_records(logger=logger, catalogue=catalogue, args=args, base_url=base_url, identifiers=identifiers)
 
@@ -235,6 +246,7 @@ def parse_args() -> Args:  # pragma: no cover
     parser.add_argument("--author-name", type=str, required=True, help="Changeset author name")
     parser.add_argument("--author-email", type=str, required=True, help="Changeset author email")
     parser.add_argument("--webhook", type=str, help="Optional webhook URL")
+    parser.add_argument("--no-cache", action="store_false", dest="use_cache", help="Disable records cache")
     args_ns = parser.parse_args()
 
     # rename `site` to `env` to match Args data class

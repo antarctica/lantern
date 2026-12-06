@@ -18,7 +18,7 @@ from lantern.lib.metadata_library.models.record.elements.identification import A
 from lantern.models.checks import CheckType
 from lantern.models.repository import GitUpsertContext, GitUpsertResults
 from lantern.models.site import ExportMeta, SiteEnvironment, SiteRedirect
-from lantern.outputs.item_html import ItemAliasesOutput
+from lantern.outputs.item_html import ItemAliasesOutput, ItemCatalogueOutput
 from lantern.outputs.redirects import RedirectsOutput
 from lantern.outputs.site_health import SiteHealthOutput
 from lantern.outputs.site_resources import SiteResourcesOutput
@@ -36,6 +36,7 @@ if TYPE_CHECKING:
 
     from lantern.config import Config
     from lantern.models.record.record import Record
+    from lantern.outputs.base import OutputBase
     from lantern.repositories.bas import BasRepository
 
 pytestmark = pytest.mark.usefixtures("fx_reset_site_singletons")
@@ -266,10 +267,16 @@ class TestBasCatEnv:
         assert isinstance(cat._untrusted, BasCatUntrusted)
         assert isinstance(cat._trusted, BasCatTrusted)
 
-    def test_export(self, mocker: MockerFixture, fx_bas_cat_env: BasCatEnv):
+    @pytest.mark.parametrize("cached", [False, True])
+    def test_export(self, mocker: MockerFixture, fx_bas_cat_env: BasCatEnv, cached: bool):
         """Can export static sites."""
+        project = mocker.patch.object(
+            type(fx_bas_cat_env._repo), "_gitlab_project", new_callable=PropertyMock
+        ).return_value
+        project.branches.get.return_value.commit = {"id": "x"}
         make_store = mocker.spy(fx_bas_cat_env._repo, "_make_gitlab_store")
-        fx_bas_cat_env.export()
+
+        fx_bas_cat_env.export(identifiers=["x"], outputs=[ItemCatalogueOutput], use_cache=cached)
         make_store.assert_called_once()
 
         result = fx_bas_cat_env._untrusted._exporter._s3.get_object(
@@ -279,6 +286,23 @@ class TestBasCatEnv:
 
         trusted_path = fx_bas_cat_env._trusted._exporter._path
         assert trusted_path.joinpath("items/x/index.html").exists()
+
+    @pytest.mark.cov()
+    @pytest.mark.parametrize(
+        ("identifiers", "outputs"),
+        [(None, [ItemCatalogueOutput]), (set(), [ItemCatalogueOutput]), ({"x"}, None), ({"x"}, [SiteHealthOutput])],
+    )
+    def test_export_uncached_invalid(
+        self,
+        mocker: MockerFixture,
+        fx_bas_cat_env: BasCatEnv,
+        identifiers: set[str] | None,
+        outputs: list[type[OutputBase]] | None,
+    ):
+        """Reject uncached exports that could require a catalogue-wide read."""
+        mocker.patch.object(fx_bas_cat_env._repo, "snapshot")
+        with pytest.raises(ValueError, match="Uncached export requires explicit record identifiers"):
+            fx_bas_cat_env.export(identifiers=identifiers, outputs=outputs, use_cache=False)
 
     @pytest.mark.cov()
     def test_export_no_trusted_outputs(self, fx_bas_cat_env: BasCatEnv):

@@ -8,10 +8,13 @@ To set up this workflow for an application:
 
 1. [Create](/docs/usage.md#creating-records) a set of JSON encoded record configurations as files in a directory
 1. import and publish these records using the [Interactive Workflow](/docs/usage.md#interactive-publishing-workflow):
-   - merge the changeset into `main`
-   - this includes records in [Outputs](#outputs-filtering) normally filtered out
-   - it also adds new records under any parent collections or other container resources
+   - publish to both the testing and live sites, merging the record into `main` {1}
 1. then follow the [Routine Usage](#routine-usage) instructions for future updates
+
+{1}
+
+- this includes records in [Outputs](#outputs-filtering) normally filtered out
+- it also adds new records under any parent collections or other container resources
 
 ## Routine usage
 
@@ -24,10 +27,10 @@ To update records as needed:
 <!-- pyml disable md028 -->
 > [!WARNING]
 > Routine changes SHOULD be made against a relevant branch for each workflow, not the default branch (i.e. `main`) as
-> this will cause clients to frequent rebuild local caches.
+> this will cause clients to frequently rebuild local caches.
 
 > [!NOTE]
-> Typical routine changes target a subset of properties, such as revision dates, edition, extents and distribution
+> Typically routine changes target a subset of properties, such as revision dates, edition, extents and distribution
 > options (though this is not an enforced allowed/restricted list).
 <!-- pyml enable md028 -->
 
@@ -51,6 +54,30 @@ Depending on the nature of the change you MAY wish to manually merge the workflo
 > Automation scripts will automatically recreate the workflow-branch when next triggered via
 > [Routine Usage](#routine-usage).
 
+### Example
+
+```python
+from pathlib import Path
+
+from lantern.contrib.non_interactive_publishing_workflow import Args, entrypoint
+
+args = Args(
+    env="testing",
+    path=Path(__file__).parent,
+    changeset_base="auto-FOO",
+    changeset_title="FOO routine updates",
+    changeset_message="...",
+    commit_title="FOO routine update",
+    commit_message="Routine update reflecting ...",
+    author_name="FOO",
+    author_email="magicdev@bas.ac.uk",
+    use_cache=False,
+)
+
+# commits records in the folder containing this script without a records cache
+entrypoint(args)
+```
+
 ### Publishing script
 
 If you are using the BAS central workstations, and have access to
@@ -59,26 +86,26 @@ you can use the `/data/magic/projects/lantern/live/tasks/pub-cat` script to publ
 
 For example:
 
-> [!NOTE]
-> Change `SITE`, `PROJECT`, `PROJECT_SLUG` and `WORKFLOW_SLUG` to relevant values.
-
 ```shell
 #!/usr/bin/env bash
 set -e -u -o pipefail
 
 # 'Automated publishing changeset: ' will always be prefixed to `--changeset-title`
 # `--webook` is optional
+# `--no-cache` is optional and should only be used for small numbers of records
+# Replace 'FOO' with a suitable slug or name
 /data/magic/projects/lantern/prod/tasks/pub-cat \
 --site "live" \
 --path "/path/to/records" \
---changeset-base "auto-$WORKFLOW_SLUG" \
---changeset-title "$PROJECT routine updates" \
+--changeset-base "auto-FOO" \
+--changeset-title "FOO routine updates" \
 --changeset-message "..." \
---commit-title "$PROJECT routine update" \
---commit-message "Routine update to records reflecting ..." \
---author-name "$PROJECT_SLUG" \
+--commit-title "FOO routine update" \
+--commit-message "Routine update reflecting ..." \
+--author-name "FOO" \
 --author-email "magicdev@bas.ac.uk" \
---webhook "https://example.com/webhook"
+--webhook "https://example.com/webhook" \
+--no-cache
 ```
 
 ## Webhook
@@ -97,6 +124,12 @@ If successful, a POST request will be made to the configured URL, with a JSON pa
 
 > [!TIP]
 > See `lantern.contrib.non-interactive-publishing-workflow-schema.json` for a JSON Schema and an example payload.
+
+## Records cache
+
+By default, the [BAS Catalogue](/docs/architecture.md#bas-catalogue) uses record caching on a per-branch basis. This
+has a high initial cost as all records are cloned and processed. When processing small (> 20) numbers of records, the
+`--no-cache` CLI or `Args.use_cache=False` property CAN be set to bypass this cache.
 
 ### Outputs filtering
 

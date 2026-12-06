@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 import sys
 from http import HTTPStatus
@@ -19,12 +18,16 @@ from lantern.contrib.non_interactive_publishing_workflow import (
     _ensure_changeset,
     _filter_records,
     _parse_records,
+    _publish_records,
     _reduce_records,
     _run,
     _webhook,
     entrypoint,
 )
 from lantern.models.repository import GitUpsertResults
+from lantern.outputs.item_html import ItemAliasesOutput, ItemCatalogueOutput
+from lantern.outputs.record_iso import RecordIsoHtmlOutput, RecordIsoJsonOutput, RecordIsoXmlOutput
+from lantern.outputs.redirects import RedirectsOutput
 from tests.lantern_tests.models.record.test_record import TestRecord
 
 if TYPE_CHECKING:
@@ -102,6 +105,7 @@ class TestPublishingWorkflow:
             logger=fx_logger,
             cat=fx_bas_catalogue,
             branch=fx_config.STORE_GITLAB_DEFAULT_BRANCH,
+            use_cache=True,
             record_paths=record_paths,
         )
         assert results == expected
@@ -189,7 +193,7 @@ class TestPublishingWorkflow:
         """
         Can commit a set of records and remove corresponding config files.
 
-        Catalogue commit method is mock as catalogue methods are tested elsewhere.
+        Catalogue commit method is mocked as catalogue methods are tested elsewhere.
         """
         import_path = tmp_path.joinpath("records")
         import_path.mkdir()
@@ -221,6 +225,52 @@ class TestPublishingWorkflow:
         )
         assert results == expected
         assert not record_path.exists()
+
+    def test_publish_records(
+        self, mocker: MockerFixture, fx_logger: logging.Logger, fx_bas_catalogue: BasCatalogue, tmp_path: Path
+    ):
+        """
+        Can export a set of records.
+
+        Catalogue export method is mocked as catalogue methods are tested elsewhere.
+        """
+        export = mocker.patch.object(fx_bas_catalogue, "export")
+        args = Args(
+            env="testing",
+            path=tmp_path,
+            changeset_base="test",
+            changeset_title="Workflow test",
+            changeset_message="...",
+            commit_title="Test commit from workflow",
+            commit_message="...",
+            author_name="Connie Watson",
+            author_email="conwat@bas.ac.uk",
+            use_cache=False,
+        )
+        identifiers = {"x"}
+
+        _publish_records(
+            logger=fx_logger,
+            catalogue=fx_bas_catalogue,
+            args=args,
+            base_url="https://example.com",
+            identifiers=identifiers,
+        )
+
+        export.assert_called_once_with(
+            env=args.env,
+            identifiers=identifiers,
+            branch=args.changeset_base,
+            outputs=[
+                ItemCatalogueOutput,
+                ItemAliasesOutput,
+                RecordIsoJsonOutput,
+                RecordIsoXmlOutput,
+                RecordIsoHtmlOutput,
+                RedirectsOutput,
+            ],
+            use_cache=args.use_cache,
+        )
 
     def test_webhook(self, fx_logger: logging.Logger, fx_config: Config, httpserver: HTTPServer):
         """Can post workflow results to webhook."""
@@ -256,8 +306,84 @@ class TestPublishingWorkflow:
             assert _request.json == expected
             assert response.status_code == HTTPStatus.ACCEPTED
 
+    @pytest.mark.parametrize("state", ["no-records", "no-identifiers", "testing", "live-webhook"])
+    def test_run(
+        self,
+        mocker: MockerFixture,
+        fx_logger: logging.Logger,
+        fx_config: Config,
+        tmp_path: Path,
+        state: str,
+    ):
+        """Can coordinate record reduction, commit, publication, and webhook steps."""
+        record = TestRecord._make_valid_record()
+        records = {} if state == "no-records" else {tmp_path / "record.json": record}
+        args = Args(
+            env="live" if state == "live-webhook" else "testing",
+            path=tmp_path,
+            changeset_base="test",
+            changeset_title="Workflow test",
+            changeset_message="...",
+            commit_title="Test commit from workflow",
+            commit_message="...",
+            author_name="Connie Watson",
+            author_email="conwat@bas.ac.uk",
+            webhook="https://example.com/webhook" if state == "live-webhook" else None,
+        )
+        identifiers = [] if state == "no-identifiers" else [record.file_identifier, "updated-record"]
+        commit = GitUpsertResults(
+            branch=args.changeset_base,
+            commit="commit-id",
+            new_identifiers=identifiers[:1],
+            updated_identifiers=identifiers[1:],
+        )
+
+        mocker.patch("lantern.contrib.non_interactive_publishing_workflow.S3Client")
+        catalogue = mocker.patch("lantern.contrib.non_interactive_publishing_workflow.BasCatalogue").return_value
+        mocker.patch("lantern.contrib.non_interactive_publishing_workflow._reduce_records", return_value=records)
+        ensure_changeset = mocker.patch(
+            "lantern.contrib.non_interactive_publishing_workflow._ensure_changeset", return_value="merge-request-url"
+        )
+        commit_records = mocker.patch(
+            "lantern.contrib.non_interactive_publishing_workflow._commit_records", return_value=commit
+        )
+        publish_records = mocker.patch("lantern.contrib.non_interactive_publishing_workflow._publish_records")
+        webhook = mocker.patch("lantern.contrib.non_interactive_publishing_workflow._webhook")
+
+        _run(logger=fx_logger, config=fx_config, args=args)
+
+        if state == "no-records":
+            ensure_changeset.assert_not_called()
+            return
+
+        ensure_changeset.assert_called_once_with(logger=fx_logger, cat=catalogue, args=args)
+        commit_records.assert_called_once_with(
+            logger=fx_logger, config=fx_config, cat=catalogue, records=records, args=args
+        )
+        if state == "no-identifiers":
+            publish_records.assert_not_called()
+            return
+
+        publish_records.assert_called_once_with(
+            logger=fx_logger,
+            catalogue=catalogue,
+            args=args,
+            base_url=fx_config.BASE_URL_LIVE if state == "live-webhook" else fx_config.BASE_URL_TESTING,
+            identifiers=set(identifiers),
+        )
+        if state == "live-webhook":
+            webhook.assert_called_once_with(
+                logger=fx_logger,
+                config=fx_config,
+                commit=commit,
+                mr_url="merge-request-url",
+                wh_url=args.webhook,
+            )
+        else:
+            webhook.assert_not_called()
+
     def test_parse_args(self, tmp_path: Path):
-        """Can use argparse to get workflow arguements."""
+        """Can use argparse to get workflow arguments."""
         import_path = tmp_path / "records"
         import_path.mkdir()
         script_path = tmp_path / "script.py"
@@ -316,41 +442,13 @@ print(json.dumps(d))
         args.path = Path(args.path)
         assert args == expected
 
-    @pytest.mark.vcr
-    @pytest.mark.block_network
-    @pytest.mark.cov()
-    @pytest.mark.parametrize("cov", ["no-records", "no-webhook"])
-    def test_run(
-        self,
-        mocker: MockerFixture,
-        caplog: pytest.LogCaptureFixture,
-        fx_logger: logging.Logger,
-        fx_config: Config,
-        tmp_path: Path,
-        cov: str,
+    def test_entrypoint(
+        self, mocker: MockerFixture, fx_config: Config, tmp_path: Path, capsys: pytest.CaptureFixture[str]
     ):
-        """
-        Can exercise conditionals for no records and no webhook, for coverage tests.
-
-        Note: For 'no-webhook', the VCR recording is the same as for 'test_entrypoint' but without the last request.
-        """
-        # Rsync call for trusted content doesn't use requests etc. so not captured by VCR
-        mock = mocker.MagicMock()
-        mock.returncode = 0
-        mocker.patch("sysrsync.runner.subprocess.run", return_value=mock)
-
-        # Ensure cache is ephemeral per test
-        os.environ["LANTERN_STORE_GITLAB_CACHE_PATH"] = str(tmp_path.joinpath("cache"))
-
-        record = TestRecord._make_valid_record()  # fid: 5d5b4e21-fd32-409c-be83-ca1c339903e5
-        import_path = tmp_path.joinpath("records")
-        import_path.mkdir()
-        if cov != "no-records":
-            import_path.joinpath(f"{record.file_identifier}.json").write_text(record.dumps_json(strip_admin=False))
-
+        """Can initialise the workflow and invoke its runner."""
         args = Args(
             env="testing",
-            path=import_path,
+            path=tmp_path,
             changeset_base="test",
             changeset_title="Workflow test",
             changeset_message="...",
@@ -358,42 +456,13 @@ print(json.dumps(d))
             commit_message="...",
             author_name="Connie Watson",
             author_email="conwat@bas.ac.uk",
-            webhook="https://example.com/webhook",
         )
-        if cov == "no-webhook":
-            args.webhook = None
+        mocker.patch("lantern.contrib.non_interactive_publishing_workflow.init_sentry")
+        mocker.patch("lantern.contrib.non_interactive_publishing_workflow.Config", return_value=fx_config)
+        mocker.patch("lantern.contrib.non_interactive_publishing_workflow.init_logging")
+        run = mocker.patch("lantern.contrib.non_interactive_publishing_workflow._run")
 
-        _run(logger=fx_logger, config=fx_config, args=args)
-        if cov == "no-records":
-            assert "No new or updated records to commit, exiting." in caplog.text
-
-    @pytest.mark.vcr
-    @pytest.mark.block_network
-    def test_entrypoint(self, mocker: MockerFixture, tmp_path: Path):
-        """Can run non-interactive publishing workflow."""
-        # Rsync call for trusted content doesn't use requests etc. so not captured by VCR
-        mock = mocker.MagicMock()
-        mock.returncode = 0
-        mocker.patch("sysrsync.runner.subprocess.run", return_value=mock)
-
-        # Ensure cache is ephemeral per test
-        os.environ["LANTERN_STORE_GITLAB_CACHE_PATH"] = str(tmp_path.joinpath("cache"))
-
-        record = TestRecord._make_valid_record()  # fid: 5d5b4e21-fd32-409c-be83-ca1c339903e5
-        import_path = tmp_path.joinpath("records")
-        import_path.mkdir()
-        import_path.joinpath(f"{record.file_identifier}.json").write_text(record.dumps_json(strip_admin=False))
-
-        args = Args(
-            env="testing",
-            path=import_path,
-            changeset_base="test",
-            changeset_title="Workflow test",
-            changeset_message="...",
-            commit_title="Test commit from workflow",
-            commit_message="...",
-            author_name="Connie Watson",
-            author_email="conwat@bas.ac.uk",
-            webhook="https://example.com/webhook",
-        )
         entrypoint(args)
+
+        run.assert_called_once()
+        assert capsys.readouterr().out == "Script exiting normally.\n"

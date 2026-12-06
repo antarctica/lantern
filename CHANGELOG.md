@@ -33,6 +33,7 @@ Wherever possible, a reference to an issue in the project issue tracker should b
 * Option to use custom titles and descriptions in ArcGIS distribution options to give additional context
 * Supporting Markdown formatting in distribution option titles and descriptions
 * Option to restrict rendering block elements (headings, tables, etc.) using the Markdown to HTML base item utility
+* Option to avoid record cache when using non-interactive publishing workflow
 
 ### Changed
 

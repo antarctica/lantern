@@ -261,13 +261,25 @@ class BasCatEnv(CatalogueBase):
         identifiers: set[str] | None = None,
         branch: str | None = None,
         outputs: list[type[OutputBase]] | None = None,
+        *,
+        use_cache: bool = True,
     ) -> None:
         """
         Generate and export catalogue site content.
 
         Export is delegated to each site as different exporters and build context are used.
+
+        Uses record caching by default. If caching is disabled, exports require an explicit set of identifiers and
+        output classes are restricted to per-record outputs or redirects.
         """
-        with self._repo.snapshot(branch) as records:
+        # Reject exports that would generate content for all records where record caching is disabled.
+        if not use_cache:
+            global_outputs, _ = group_output_classes(outputs)
+            if not identifiers or global_outputs:
+                msg = "Uncached export requires explicit record identifiers and only per-record outputs or redirects."
+                raise ValueError(msg)
+
+        with self._repo.snapshot(branch, cached=use_cache) as records:
             self._logger.info("Exporting untrusted %s site", self._env)
             self._untrusted.export(records=records, identifiers=identifiers, outputs=outputs)
             if outputs is None or ItemCatalogueOutput in outputs:
@@ -324,15 +336,18 @@ class BasCatalogue:
             for env in get_args(SiteEnvironment)
         }
 
-    def commit(self, records: Collection[Record], context: GitUpsertContext) -> GitUpsertResults:
+    def commit(
+        self, records: Collection[Record], context: GitUpsertContext, use_cache: bool = True
+    ) -> GitUpsertResults:
         """
         Add or update a set of Records to underlying Stores.
 
         This action is global for all site environments.
 
-        Requires additional context for who authored the changes and why.
+        Requires additional context for who authored the changes and why. Uses a records cache where available by
+        default for performance.
         """
-        return self.repo.upsert_records(records=records, context=context)
+        return self.repo.upsert_records(records=records, context=context, cached=use_cache)
 
     def export(
         self,
@@ -340,13 +355,18 @@ class BasCatalogue:
         identifiers: set[str] | None = None,
         branch: str | None = None,
         outputs: list[type[OutputBase]] | None = None,
+        *,
+        use_cache: bool = True,
     ) -> None:
         """
         Export generated sites to relevant hosting.
 
         Output classes are fixed for the trusted site environment.
+
+        Uses record caching by default. If caching is disabled, exports require an explicit set of identifiers and
+        output classes are restricted to per-record outputs or redirects.
         """
-        self._envs[env].export(identifiers=identifiers, branch=branch, outputs=outputs)
+        self._envs[env].export(identifiers=identifiers, branch=branch, outputs=outputs, use_cache=use_cache)
 
     def check(
         self,

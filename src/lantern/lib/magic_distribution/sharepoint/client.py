@@ -541,3 +541,12 @@ class MagicResourceDistributionClient:
                 for chunk in resp.iter_content(chunk_size=8192):
                     f.write(chunk)
         return ArtefactLocalFile(resource_id=artefact.resource_id, artefact_path=path)
+
+    def remove_artefact(self, artefact: ArtefactSharePointFile) -> None:
+        """
+        Permanently delete the underlying Drive Item for an existing SharePoint artefact.
+
+        Skips recycling bin functionality.
+        """
+        self._logger.info("Deleting artefact '%s'", artefact.artefact_id)
+        self._delete_drive_item(item_id=artefact.drive_item_id)

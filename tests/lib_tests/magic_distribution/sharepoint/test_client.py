@@ -415,3 +415,14 @@ class TestMagicResourceDistributionClient:
         result = fx_lib_magic_dist_client.download_artefact(artefact=fx_lib_artefact_sharepoint, path=file_path)
         assert isinstance(result, ArtefactLocalFile)
         assert result.data == b"badump, badump"
+
+    @pytest.mark.cov()
+    def test_remove_artefact(
+        self,
+        mocker: MockerFixture,
+        fx_lib_artefact_sharepoint: ArtefactSharePointFile,
+        fx_lib_magic_dist_client: MagicResourceDistributionClient,
+    ):
+        """Can trigger deletion of a previously deposited artefact."""
+        mocker.patch.object(fx_lib_magic_dist_client, "_delete_drive_item", return_value=None)
+        fx_lib_magic_dist_client.remove_artefact(artefact=fx_lib_artefact_sharepoint)

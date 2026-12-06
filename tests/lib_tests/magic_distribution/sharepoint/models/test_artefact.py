@@ -18,6 +18,7 @@ class TestArtefactSharePointFile:
 
     def test_init(self):
         """Can create a SharePoint hosted file artefact."""
+        expected_drive_id = "123"
         expected_str = "x"
         expected_size = 206
         expected_quickxor = "sEya4uW4DwER4+icrInuSUYOsRI="
@@ -27,7 +28,7 @@ class TestArtefactSharePointFile:
 
         artefact = ArtefactSharePointFile(
             drive_item={
-                "id": "123",
+                "id": expected_drive_id,
                 "name": expected_str,
                 "file": {"hashes": {"quickXorHash": expected_quickxor}},
                 "size": expected_size,
@@ -45,8 +46,9 @@ class TestArtefactSharePointFile:
 
         assert (
             repr(artefact)
-            == f"<ArtefactSpFile: x (driveItem: 123), {expected_fmt.label.name}, {expected_size} bytes, sha256: {expected_sha256}>"
+            == f"<ArtefactSpFile: x (driveItem: {expected_drive_id}), {expected_fmt.label.name}, {expected_size} bytes, sha256: {expected_sha256}>"
         )
+        assert artefact.drive_item_id == expected_drive_id
         assert artefact.resource_id == expected_str
         assert artefact.artefact_id == expected_str
         assert artefact.name == expected_str

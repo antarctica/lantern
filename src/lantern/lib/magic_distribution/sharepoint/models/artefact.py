@@ -81,6 +81,11 @@ class ArtefactSharePointFile(ArtefactFile):
             raise KeyError(msg)
 
     @property
+    def drive_item_id(self) -> str:
+        """Underlying Microsoft Graph drive item ID."""
+        return self._drive_item["id"]
+
+    @property
     def artefact_id(self) -> str:  # ty: ignore[incompatible-property-override]
         """
         Artefact identifier.

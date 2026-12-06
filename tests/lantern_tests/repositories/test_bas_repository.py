@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, PropertyMock
 
 import pytest
 from gitlab import GitlabGetError
@@ -143,6 +143,20 @@ class TestBasRepository:
             assert records.head_commit is not None
             assert records.select_one("a1b2c3") == records.select_one("a1b2c3")
 
+    @pytest.mark.cov()
+    @pytest.mark.parametrize("branch", [None, "changeset"])
+    def test_snapshot_uncached(self, mocker: MockerFixture, fx_bas_repo: BasRepository, branch: str | None):
+        """Can get a snapshot without a records cache, using the head commit for a branch as a fixed reference."""
+        commit = "x"
+        project = mocker.patch.object(BasRepository, "_gitlab_project", new_callable=PropertyMock).return_value
+        project.branches.get.return_value.commit = {"id": commit}
+        make_store = mocker.patch.object(fx_bas_repo, "_make_gitlab_store")
+
+        with fx_bas_repo.snapshot(branch=branch, cached=False):
+            pass
+
+        make_store.assert_called_once_with(branch=commit, cached=False, frozen=False)
+
     def test_search_record_count(self, mocker: MockerFixture, fx_bas_repo: BasRepository):
         """Can get Search counts are exposed without leaking the Algolia store."""
         expected_count = 1
@@ -273,7 +287,10 @@ class TestBasRepository:
         record = fx_bas_repo_cached_store_pop.select_record(file_identifier="a1b2c3")
         assert record is not None
 
-    def test_upsert_records(self, mocker: MockerFixture, fx_bas_repo: BasRepository, fx_record_model_min: Record):
+    @pytest.mark.parametrize("cached", [True, False])
+    def test_upsert_records(
+        self, mocker: MockerFixture, fx_bas_repo: BasRepository, fx_record_model_min: Record, cached: bool
+    ):
         """Can upsert a record in the records store project/repo."""
         branch = "x"
         commit = "abc123"
@@ -288,7 +305,7 @@ class TestBasRepository:
         context = GitUpsertContext(title="x", message="x", author_name="x", author_email="x", branch=branch)
         expected = GitUpsertResults(branch=branch, commit=commit, new_identifiers=[file_id], updated_identifiers=[])
 
-        results = fx_bas_repo.upsert_records(records=[fx_record_model_min], context=context)
+        results = fx_bas_repo.upsert_records(records=[fx_record_model_min], context=context, cached=cached)
         assert results == expected
 
     @pytest.mark.cov()

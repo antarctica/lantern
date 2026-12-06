@@ -44,7 +44,7 @@ class IssueNotFoundError(Exception):
 
 class BasRepository(RepositoryBase):
     """
-    Gitlab based repository for the BAS Data Catalogue.
+    GitLab based repository for the BAS Data Catalogue.
 
     Wrapper around GitLab stores plus partial support for Merge Requests and issues for publishing workflows.
     """
@@ -140,9 +140,12 @@ class BasRepository(RepositoryBase):
         )
 
     @contextmanager
-    def snapshot(self, branch: str | None = None) -> Generator[RecordsProtocol, None, None]:
-        """Yield a single refreshed and frozen view of a branch's records for a catalogue operation."""
-        store = self._make_gitlab_store(branch=branch, cached=True, frozen=True)
+    def snapshot(self, branch: str | None = None, *, cached: bool = True) -> Generator[RecordsProtocol, None, None]:
+        """Yield a frozen cached view or read directly from the selected or default branch's head commit."""
+        ref = branch
+        if not cached:
+            ref = self._gitlab_project.branches.get(branch or self.gitlab_default_branch).commit["id"]
+        store = self._make_gitlab_store(branch=ref, cached=cached, frozen=cached)
         yield cast("RecordsProtocol", store)
 
     @property
@@ -262,11 +265,13 @@ class BasRepository(RepositoryBase):
         store = self._make_gitlab_store(branch=branch, cached=cached, frozen=bool(cached))
         return store.select_one(file_identifier)
 
-    def upsert_records(self, records: Collection[Record], context: GitUpsertContext, **kwargs: Any) -> GitUpsertResults:
+    def upsert_records(
+        self, records: Collection[Record], context: GitUpsertContext, cached: bool = True, **kwargs: Any
+    ) -> GitUpsertResults:
         """
         Persist new or existing records.
 
-        Proxy to GitLab store.
+        Proxy to GitLab store. Defaults to a cached store for better performance.
 
         Note: The search index is not updated as it only tracks main, and we block direct commits to main.
         """
@@ -276,7 +281,7 @@ class BasRepository(RepositoryBase):
             msg = f"Cannot commit to default branch ('{default_branch}')."
             raise ProtectedGitBranchError(msg) from None
 
-        store = self._make_gitlab_store(branch=context.branch)
+        store = self._make_gitlab_store(branch=context.branch, cached=cached)
         results = store.push(
             records=records,
             title=context.title,

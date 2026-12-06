@@ -266,8 +266,8 @@ and service artefacts within [ArcGIS](#arcgis).
 
 `lantern.lib.magic_distribution.sharepoint`
 
-Includes metadata data structures, [Artefact](#sharepoint-file-artefacts) and a Microsoft Graph upload client for
-managing file artefacts within Microsoft SharePoint Online.
+Includes metadata data structures, [Artefact](#sharepoint-file-artefacts) and a Microsoft Graph
+[Client](#sharepoint-client) for managing file artefacts within Microsoft SharePoint Online.
 
 > [!NOTE]
 > This package is specific to the SharePoint implementation of the
@@ -302,8 +302,8 @@ underlying MAGIC Resource Distribution service, known limitations include:
 [File Artefacts](#file-artefacts) representing a remote file hosted in a SharePoint document library, accessed via the
 Microsoft Graph as a [Drive Item](https://learn.microsoft.com/en-us/graph/api/resources/driveitem).
 
-Includes [Metadata](#sharepoint-file-metadata) and an [Artefact Format](#artefact-formats) from associated SharePoint
-list values accessed via the Microsoft Graph as a
+Uses [Metadata](#sharepoint-file-metadata), including an [Artefact Format](#artefact-formats), from associated
+SharePoint list values accessed via the Microsoft Graph as a
 [Field Value Set](https://learn.microsoft.com/en-us/graph/api/resources/fieldvalueset).
 
 <!-- pyml disable md028 -->
@@ -311,7 +311,7 @@ list values accessed via the Microsoft Graph as a
 > SharePoint artefacts do not include direct access to file content. An access URL intended for end-users is available.
 
 > [!WARNING]
-> This URL MAY NOT resolve to a raw file (for example CSV and PDF files MAY open in an online viewer.
+> This URL MAY NOT resolve to a raw file. CSV and PDF files MAY open in an online viewer instead for example.
 <!-- pyml enable md028 -->
 
 #### SharePoint file metadata
@@ -554,8 +554,11 @@ Artefacts MUST include metadata for:
 `lantern.lib.magic_distribution.models.artefact.ArtefactFormat`
 
 Artefacts MUST select a supported format, identified by the `lantern.lib.magic_distribution.formats.ArtefactFormatLabel`
-enum. Either by examining the entity the Artefact represents (e.g. a file's extension and contents or service
-conformance info), or by direct assignment.
+enum, by:
+
+- direct assignment, using a previously established value stored as metadata
+- examining the entity the Artefact represents, using a file's extension and ideally contents, or the properties and/or
+  conformance information for a service
 
 ### File artefacts
 
@@ -590,7 +593,7 @@ Represents information accessible via a particular protocol in Python, available
 
 ### Supported service formats
 
-> [!NOTE]
+> [!TIP]
 > Format in this context relates to the service protocol, rather than the formats a service may offer as output.
 
 - ArcGIS feature service (and associated layer)

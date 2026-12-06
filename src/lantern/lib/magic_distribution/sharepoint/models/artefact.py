@@ -20,13 +20,13 @@ from lantern.lib.metadata_library.models.record.presets.contacts import MICROSOF
 
 class ArtefactSharePointFile(ArtefactFile):
     """
-    File artefact for a remote file stored in SharePoint.
+    File artefact for a remote file stored in a SharePoint document library.
 
     Intended for, and specific to, file artefacts deposited in the MAGIC Resource Distribution SharePoint site.
 
-    Uses metadata recorded about a file to state its format, size, name, etc. Does not allow access to file content.
+    Uses metadata recorded about a file to state its format, size, name, etc. Does not support reading file content.
 
-    Provides an access URL to access the artefact file and distribution option for use within resource records.
+    Provides an access URL to download files, and a distribution option for use within metadata records.
 
     Metadata
     --------

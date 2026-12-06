@@ -24,7 +24,7 @@ def _get_cli_args() -> tuple[bool, Path, Path | None, str | None]:
         "--force",
         "-f",
         action="store_true",
-        help="Force path to local record and ArcGIS item to set.",
+        help="Force path to local record and ArcGIS item to be set.",
     )
     parser.add_argument(
         "--path",

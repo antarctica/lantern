@@ -1,4 +1,11 @@
-from lantern.lib.metadata_library.models.record.enums import HierarchyLevelCode
+from lantern.lib.metadata_library.models.record.elements.common import Contact, ContactIdentity, OnlineResource
+from lantern.lib.metadata_library.models.record.elements.distribution import Distribution, Format, TransferOption
+from lantern.lib.metadata_library.models.record.enums import (
+    ContactRoleCode,
+    HierarchyLevelCode,
+    OnlineResourceFunctionCode,
+)
+from lantern.models.item.catalogue.enums import DistributionType
 from tests.resources.records.utils import make_record, relate_records
 
 # An open-access record for testing all supported formatting options.
@@ -178,6 +185,25 @@ record = make_record(
     purpose="Item to test all supported Product properties are recognised and presented correctly.",
 )
 record.identification.other_citation_details = other_citation_details
+
+# Add a distribution option with Markdown formatting in the label and description.
+record.distribution.append(
+    Distribution(
+        distributor=Contact(organisation=ContactIdentity(name="x"), role={ContactRoleCode.DISTRIBUTOR}),
+        format=Format(
+            format=DistributionType.JSON_GEO.value,
+            href="https://www.iana.org/assignments/media-types/application/geo+json",
+        ),
+        transfer_option=TransferOption(
+            online_resource=OnlineResource(
+                href="x",
+                function=OnlineResourceFunctionCode.DOWNLOAD,
+                title="_Her?_.",
+                description="> [!WARNING]\n> Massive file! Use with caution.",
+            )
+        ),
+    )
+)
 
 # add related peers
 record.identification.aggregations.extend(relate_records(record.file_identifier, groups=["others"]))

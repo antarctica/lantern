@@ -1,11 +1,11 @@
 {% extends "_layouts/main.html.j2" %}
 {% import '_macros/common.html.j2' as com %}
 
-{% macro section(slug, title, input, output, danger=None, tip=None) %}
+{% macro section(slug, title, input, output, note=None, tip=None) %}
   <section id="{{ slug }}" class="space-y-4">
     <h2 class="text-2xl">{{ title }}</h2>
-    {% if danger %}
-      {% call com.alert(shape='side', variant='red') %}{{ danger }}{% endcall %}
+    {% if note %}
+      {% call com.alert(shape='side', variant='blue') %}{{ note }}{% endcall %}
     {% endif %}
     {% if tip %}
       {% call com.alert(shape='side', variant='green') %}{{ tip }}{% endcall %}
@@ -76,28 +76,28 @@
 
     {{ section(slug='code-inline', title='Inline code', input='Some `code` in text.', output='<p>Some <code>code</code> in text.</p>') }}
 
-    {{ section(slug='links', title='Links', danger='Do not include links in item titles.', tip='Inline URLs such as DOIs will be automatically converted to links.',
+    {{ section(slug='links', title='Links', note='Cannot be used in item titles, distribution descriptions, etc.', tip='Inline URLs such as DOIs will be automatically converted to links.',
       input='https://example.com
 [example.com](https://example.com)',
       output='<p><a href="https://example.com">https://example.com</a></p>
       <p><a href="https://example.com">example.com</a></p>'
     ) }}
 
-    {{ section(slug='emails', title='Email addresses', danger='Do not include email addresses in item titles.', tip='Inline email address will be automatically converted to links.',
+    {{ section(slug='emails', title='Email addresses', note='Cannot be used in item titles, distribution descriptions, etc.', tip='Inline email address will be automatically converted to links.',
       input='connie.watson@example.com
 [Contact Us](mailto:hello@example.com)',
       output='<p><a href="mailto:connie.watson@example.com">connie.watson@example.com</a></p>
       <p><a href="mailto:hello@example.com">Contact Us</a></p>'
     ) }}
 
-      {{ section(slug='divider', title='Horizontal Rule', danger='Do not use horizontal rules in item titles.',
+      {{ section(slug='divider', title='Horizontal Rule', note='Cannot be used in item titles, distribution descriptions, etc.',
       input='...
 ---
 ...',
       output='<p>...</p><hr /><p>...</p>'
     ) }}
 
-    {{ section(slug='unordered-list', title='Unordered list', danger='Do not use lists in item titles.',
+    {{ section(slug='unordered-list', title='Unordered list', note='Cannot be used in item titles, distribution descriptions, etc.',
       input='...
 * list item 1
 * list item 2
@@ -107,7 +107,7 @@
       output='<p>...</p><ul><li>an item</li><li>another item</li><ul><li>a sub-item</li></ul><li>another item</li></ul><p>...</p>'
     ) }}
 
-    {{ section(slug='ordered-list', title='Ordered list', danger='Do not use lists in item titles.',
+    {{ section(slug='ordered-list', title='Ordered list', note='Cannot be used in item titles, distribution descriptions, etc.',
       input='...
 1. first item
 2. second item
@@ -117,7 +117,7 @@
       output='<p>...</p><ol><li>first item</li><li>second item</li><ol><li>second item sub-item</li></ol><li>third item</li></ol><p>...</p>'
     ) }}
 
-    {{ section(slug='blockquote', title='Blockquote', danger='Do not use blockquotes in item titles.',
+    {{ section(slug='blockquote', title='Blockquote', note='Cannot be used in item titles, distribution descriptions, etc.',
       input='...
 > Some text in a blockquote ...
 >
@@ -126,7 +126,7 @@
       output='<p>...</p><blockquote><p>Some text in a blockquote ...</p><p>... over multiple lines.</p></blockquote><p>...</p>'
     ) }}
 
-    {{ section(slug='code-block', title='Code block', danger='Do not use code blocks in item titles.', tip="Code blocks do not support syntax highlighting.",
+    {{ section(slug='code-block', title='Code block', note='Cannot be used in item titles, distribution descriptions, etc.', tip="Code blocks do not support syntax highlighting.",
       input='...
 ```
 Some text in a code block.
@@ -136,7 +136,7 @@ Some text in a code block.
     ) }}
 
     {% for style in [('note', 'Note', 'NOTE'), ('tip', 'Tip', 'TIP'), ('important', 'Important', 'IMPORTANT'), ('warning', 'Warning', 'WARNING'), ('caution', 'Caution', 'CAUTION')] %}
-      {{ section(slug='admonition-' + style[0], title='Admonition (' + style[1] + ')', danger='Do not use ' + style[0] + 's in item titles.',
+      {{ section(slug='admonition-' + style[0], title='Admonition (' + style[1] + ')', note='Cannot be used in item titles, distribution descriptions, etc.',
         input='...
 > [!' + style[2] +']
 > Some text shown as a ' + style[0] +'.
@@ -148,7 +148,7 @@ Some text in a code block.
       ) }}
     {% endfor %}
 
-      {{ section(slug='headings', title='Headings', danger='Do not use headings in item titles.',
+      {{ section(slug='headings', title='Headings', note='Cannot be used in item titles, distribution descriptions, etc.',
       input='# Heading 1\n...
 ## Heading 2\n...
 ### Heading 3\n...
@@ -163,7 +163,7 @@ Some text in a code block.
       <h6>Heading 6</h6>'
     ) }}
 
-    {{ section(slug='table', title='Tables', danger='Do not use tables in item titles.', tip="Table rows do not need padding to align them, as shown in this example.",
+    {{ section(slug='table', title='Tables', note='Cannot be used in item titles, distribution descriptions, etc.', tip="Table rows do not need padding to align them, as shown in this example.",
       input='...
 | Header 1 | Header 2 | Header 3 |
 |----------|----------|----------|
@@ -204,7 +204,7 @@ Some text in a code block.
     ) }}
 
     {% set img_src = 'https://images.unsplash.com/photo-1494216928456-ae75fd96603d?q=80&w=1080&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D' %}
-    {{ section(slug='image', title='Images', danger='Do not use images in item titles.',
+    {{ section(slug='image', title='Images', note='Cannot be used in item titles, distribution descriptions, etc.',
       input='...
 ```
 ![Trees & snow](https://images.unsplash.com/photo-149...)

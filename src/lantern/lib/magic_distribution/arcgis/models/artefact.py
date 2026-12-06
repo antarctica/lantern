@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 from lantern.lib.magic_distribution.arcgis.gis.enums import SharingLevel
 from lantern.lib.magic_distribution.formats import ArtefactFormat, ArtefactFormatLabel, ArtefactFormats
@@ -27,6 +27,8 @@ class ArtefactArcGisService(ArtefactService):
     (Feature Services, etc.) if applicable.
     """
 
+    transfer_opt_title: ClassVar[str] = "ArcGIS Online"
+
     def __init__(
         self,
         resource_id: str,
@@ -45,6 +47,30 @@ class ArtefactArcGisService(ArtefactService):
         """Class representation."""
         _service_format = f" ({self.format_service.name})" if self.format_service else ""
         return f"<ArtefactArcGiS: {self.name}, {self.format.name}{_service_format}, {self._artefact_url}>"
+
+    @staticmethod
+    def transfer_opt_description_item(label: ArtefactFormatLabel) -> str:
+        """Conventional ISO transfer option description for item."""
+        mapping = {
+            ArtefactFormatLabel.ARCGIS_FEATURE_LAYER: "Access information as an ArcGIS feature layer.",
+            ArtefactFormatLabel.ARCGIS_OGC_FEATURES_LAYER: "Access information as an ArcGIS OGC feature layer.",
+            ArtefactFormatLabel.ARCGIS_RASTER_TILE_LAYER: "Access information as an ArcGIS raster tile layer.",
+            ArtefactFormatLabel.ARCGIS_VECTOR_TILE_LAYER: "Access information as an ArcGIS vector tile layer.",
+            ArtefactFormatLabel.ARCGIS_WEB_SCENE: "Access information as an ArcGIS web scene.",
+            ArtefactFormatLabel.ARCGIS_WEB_MAP: "Access information as an ArcGIS web map.",
+        }
+        return mapping[label]
+
+    @staticmethod
+    def transfer_opt_description_service(label: ArtefactFormatLabel) -> str:
+        """Conventional ISO transfer option description for item."""
+        mapping = {
+            ArtefactFormatLabel.ARCGIS_FEATURE_SERVICE: "Access information as an ArcGIS feature service.",
+            ArtefactFormatLabel.ARCGIS_OGC_FEATURES_SERVICE: "Access information as an OGC API feature service.",
+            ArtefactFormatLabel.ARCGIS_RASTER_TILE_SERVICE: "Access information as an ArcGIS raster tile service.",
+            ArtefactFormatLabel.ARCGIS_VECTOR_TILE_SERVICE: "Access information as an ArcGIS vector tile service.",
+        }
+        return mapping[label]
 
     @property
     def format(self) -> ArtefactFormat:
@@ -122,21 +148,11 @@ class ArtefactArcGisService(ArtefactService):
         href_host = "maps.arcgis.com" if self._item.sharing_level == SharingLevel.EVERYONE else "bas.maps.arcgis.com"
         href = f"https://{href_host}/home/item.html?id={self._item.id}"
 
-        description_mapping = {
-            ArtefactFormatLabel.ARCGIS_FEATURE_LAYER: "Access information as an ArcGIS feature layer.",
-            ArtefactFormatLabel.ARCGIS_OGC_FEATURES_LAYER: "Access information as an ArcGIS OGC feature layer.",
-            ArtefactFormatLabel.ARCGIS_RASTER_TILE_LAYER: "Access information as an ArcGIS raster tile layer.",
-            ArtefactFormatLabel.ARCGIS_VECTOR_TILE_LAYER: "Access information as an ArcGIS vector tile layer.",
-            ArtefactFormatLabel.ARCGIS_WEB_SCENE: "Access information as an ArcGIS web scene.",
-            ArtefactFormatLabel.ARCGIS_WEB_MAP: "Access information as an ArcGIS web map",
-        }
-        description = description_mapping[self.format_label]
-
         return TransferOption(
             online_resource=OnlineResource(
                 href=href,
-                title="ArcGIS Online",
-                description=description,
+                title=self.transfer_opt_title,
+                description=self.transfer_opt_description_item(self.format_label),
                 function=OnlineResourceFunctionCode.INFORMATION,
             )
         )
@@ -147,20 +163,14 @@ class ArtefactArcGisService(ArtefactService):
         if not self._item.url:
             return None
 
-        description_mapping = {
-            ArtefactFormatLabel.ARCGIS_FEATURE_SERVICE: "Access information as an ArcGIS feature service.",
-            ArtefactFormatLabel.ARCGIS_OGC_FEATURES_SERVICE: "Access information as an OGC API feature service.",
-            ArtefactFormatLabel.ARCGIS_RASTER_TILE_SERVICE: "Access information as an ArcGIS raster tile service.",
-            ArtefactFormatLabel.ARCGIS_VECTOR_TILE_SERVICE: "Access information as an ArcGIS vector tile service.",
-        }
         description = None
         if self.format_label_service:
-            description = description_mapping[self.format_label_service]
+            description = self.transfer_opt_description_service(self.format_label_service)
 
         return TransferOption(
             online_resource=OnlineResource(
                 href=self._item.url,
-                title="ArcGIS Online",
+                title=self.transfer_opt_title,
                 description=description,
                 function=OnlineResourceFunctionCode.DOWNLOAD,
             )

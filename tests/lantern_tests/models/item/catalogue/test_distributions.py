@@ -1,4 +1,5 @@
 from copy import deepcopy
+from typing import Any
 
 import pytest
 
@@ -51,6 +52,11 @@ def _make_dist(format_href: str, transfer_href: str = "x") -> RecordDistribution
 class FakeDistributionType(Distribution):
     """For testing non-abstract distribution properties."""
 
+    def __init__(self, option: RecordDistribution, restricted: bool = False, **kwargs: Any) -> None:
+        self._label = kwargs.pop("label", "x")
+        self._description = kwargs.pop("description", None)
+        super().__init__(option, restricted, **kwargs)
+
     @classmethod
     def matches(cls, option: RecordDistribution, other_options: list[RecordDistribution]) -> bool:
         """Match."""
@@ -64,12 +70,12 @@ class FakeDistributionType(Distribution):
     @property
     def label(self) -> str:
         """Label."""
-        return "x"
+        return self._label
 
     @property
-    def description(self) -> None:
+    def description(self) -> str | None:
         """Optional description."""
-        return None
+        return self._description
 
     @property
     def size(self) -> str:
@@ -148,6 +154,18 @@ class TestDistribution:
         dist = FakeDistributionType(option=_make_dist("x"))
         assert isinstance(dist, FakeDistributionType)
 
+    @pytest.mark.cov()
+    def test_label_fmt(self):
+        """Can get label encoded with Markdown formatting if present."""
+        dist = FakeDistributionType(option=_make_dist("x"), label="_x_")
+        assert dist.label_fmt == "<em>x</em>"
+
+    @pytest.mark.cov()
+    def test_description_fmt(self):
+        """Can get description encoded with Markdown formatting if present."""
+        dist = FakeDistributionType(option=_make_dist("x"), description="# x")
+        assert dist.description_fmt == "<h1>x</h1>"
+
     @pytest.mark.parametrize(("restricted", "expected"), [(False, "default"), (True, "warning")])
     def test_action_btn_variant(self, restricted: bool, expected: str):
         """Can get action variant."""
@@ -168,21 +186,31 @@ class TestArcGISDistribution:
 
     format_href = "https://metadata-resources.data.bas.ac.uk/media-types/x-service/arcgis+web+map"
 
-    def test_label(self):
-        """Can get generic label based on format."""
-        dist = FakeArcGisDistributionType(
-            option=_make_dist(self.format_href),
-            other_options=[],
-        )
-        assert dist.label == dist.format_type.value
+    @pytest.mark.parametrize("custom_context", [False, True])
+    def test_label(self, custom_context: bool):
+        """Can get generic label based on format or custom value for additional context."""
+        dist_opt = _make_dist(self.format_href)
+        dist = FakeArcGisDistributionType(option=dist_opt, other_options=[])
+        expected = dist.format_type.value
+        if custom_context:
+            expected = "x"
+            dist_opt.transfer_option.online_resource.title = expected
 
-    def test_description(self):
-        """Cannot get non-applicable optional description."""
-        dist = FakeArcGisDistributionType(
-            option=_make_dist(self.format_href),
-            other_options=[],
-        )
-        assert dist.description is None
+        assert dist.label == expected
+
+    @pytest.mark.parametrize("custom_context", [None, False, True])
+    def test_description(self, custom_context: bool | None):
+        """Can get optional description if custom value is set for additional context."""
+        dist_opt = _make_dist(self.format_href)
+        dist = FakeArcGisDistributionType(option=dist_opt, other_options=[])
+        expected = None
+        if custom_context:
+            expected = "x"
+            dist_opt.transfer_option.online_resource.description = expected
+        if custom_context is None:
+            dist_opt.format = None
+
+        assert dist.description == expected
 
     def test_size(self):
         """Cannot get non-applicable optional size."""

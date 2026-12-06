@@ -170,7 +170,7 @@ class ItemBase(ItemCore):
     def citation_html(self) -> str | None:
         """Optional citation with Markdown formatting, if present, encoded as HTML."""
         _citation = self.citation_md
-        return None if _citation is None else md_as_html(_citation)
+        return None if _citation is None else md_as_html(_citation, render_blocks=False)
 
     @property
     def contacts(self) -> Contacts:
@@ -397,7 +397,7 @@ class ItemBase(ItemCore):
     @property
     def summary_html(self) -> str | None:
         """Optional summary (purpose) with Markdown formatting, if present, encoded as HTML."""
-        return md_as_html(self.summary_md) if self.summary_md is not None else None
+        return md_as_html(self.summary_md, render_blocks=False) if self.summary_md is not None else None
 
     @property
     def summary_plain(self) -> str | None:
@@ -417,7 +417,7 @@ class ItemBase(ItemCore):
     @property
     def title_html(self) -> str:
         """Title with Markdown formatting, if present, encoded as HTML."""
-        return md_as_html(self.title_md)
+        return md_as_html(self.title_md, render_blocks=False)
 
     @property
     def title_plain(self) -> str:

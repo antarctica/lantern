@@ -137,6 +137,7 @@ issues-record = { cmd = "python -m tasks.record_issues", help = "Set GitLab issu
 admin-record = { cmd = "python -m tasks.record_dump_admin", help = "View administrative metadata for a record" }
 restrict-record = { cmd = "python -m tasks.record_permissions", help = "Set access permissions/constraints for a record" }
 esri-record = { cmd = "python -m tasks.record_esri", help = "Add distribution options for an AGOL item to a record" }
+ramadda-record = { cmd = "python -m tasks.record_ramadda", help = "Add distribution options for a Ramadda entry to a record" }
 # fake CLI (multiple records)
 select-records = { cmd = "python -m tasks.records_select", help = "Copy records from cache to import directory for editing" }
 zap-records = { cmd = "python -m tasks.records_zap", help = "Process Zap ⚡️ authored records from import directory" }

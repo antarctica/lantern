@@ -83,7 +83,7 @@ def _check_artefacts(logger: logging.Logger, artefacts_path: Path) -> list[Resul
             ext = "".join(path.suffixes)
             logger.info("Evaluating file: %s", path.resolve())
             try:
-                fmt = ArtefactFormats.get_file_format(file=path)
+                fmt = ArtefactFormats.get_file_format(file=path, strict=True)
             except ArtefactFormatUnknownError:
                 results.append(Result(path=path, status="⚠️", msg="Format unknown", ext=ext, format=None))
             except ArtefactFormatNotSupportedError:

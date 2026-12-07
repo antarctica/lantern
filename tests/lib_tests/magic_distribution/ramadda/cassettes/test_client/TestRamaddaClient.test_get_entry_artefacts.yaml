@@ -1,0 +1,49 @@
+interactions:
+- request:
+    body: null
+    headers:
+      Accept:
+        - "*/*"
+      Accept-Encoding:
+        - gzip, deflate
+      Connection:
+        - keep-alive
+      User-Agent:
+        - python-requests/2.34.2
+    method: GET
+    uri: https://example.com/entry/show?entryid=x&output=json
+  response:
+    body:
+      string: |
+          [
+            {
+              "id": "synth:x:x1",
+              "name": "x.csv",
+              "type": "file",
+              "typeName": "File",
+              "parent": "x",
+              "services": {
+                "url": "https://example.com/entry/show?entryid=synth%3Ax%3Ax1%3D&output=default.html"
+              },
+              "isfile": true,
+              "filename": "x.csv",
+              "filesize": 120
+            }
+          ]
+    headers:
+      Content-Length:
+        - "4644"
+      Content-Type:
+        - application/json
+      Content-disposition:
+        - "filename="
+      Referrer-Policy:
+        - no-referrer
+      Server:
+        - Apache-Coyote/1.1
+      X-Content-Type-Options:
+        - nosniff
+    status:
+      code: 200
+      message: OK
+version: 1

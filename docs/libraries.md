@@ -259,8 +259,8 @@ To add support for a new ISO element within Records:
 
 `lantern.lib.magic_distribution`
 
-Includes clients, [Artefact](#artefacts) models and clients for managing file artefacts within [SharePoint](#sharepoint)
-and service artefacts within [ArcGIS](#arcgis).
+Includes [Artefact](#artefacts), models and clients for managing file artefacts within [SharePoint](#sharepoint),
+[Ramadda](#ramadda), and service artefacts within [ArcGIS](#arcgis).
 
 ### SharePoint
 
@@ -320,6 +320,42 @@ In addition to required [Artefact Metadata](#artefact-metadata), SharePoint file
 
 - whether a resource has unrestricted (open) access, for use with an
   [Anonymous Access Proxy 🛡️](https://gitlab.data.bas.ac.uk/MAGIC/resource-distribution/-/blob/main/docs/implementation.md#anonymous-access-proxy)
+
+### Ramadda
+
+`lantern.lib.magic_distribution.ramadda`
+
+Includes [Artefact](#ramadda-file-artefacts) and a simple [Client](#ramadda-client) for retrieving file artefacts
+within the [Ramadda](https://ramadda.org) data access system.
+
+> [!NOTE]
+> This package only targets the Ramadda repository used by the UK Polar Data Centre. Other repositories MAY NOT work.
+
+#### Ramadda client
+
+`lantern.lib.magic_distribution.ramadda.client.RamaddaClient`
+
+Used to lookup hosted [Ramadda File Artefacts](#ramadda-file-artefacts) in a Ramadda repository using the Ramadda
+[Web API](https://ramadda.org/repository/userguide/developer/api.html).
+
+#### Ramadda client limitations
+
+Known limitations include:
+
+- only open access (unrestricted) entries can be accessed
+- assumes all entries are server side files, with files assigned synthetic IDs
+
+#### Ramadda file artefacts
+
+`lantern.lib.magic_distribution.ramadda.models.artefact.ArtefactRamaddaFile`
+
+[File Artefacts](#file-artefacts) representing a remote file hosted in a Ramadda repository, accessed via the
+Microsoft Graph as a [Drive Item](https://learn.microsoft.com/en-us/graph/api/resources/driveitem).
+
+Uses metadata provided by Ramadda for file properties, including an [Artefact Format](#artefact-formats).
+
+> [!WARNING]
+> Artefact formats are determined by file extension only without [Strict Checking](#strict-artefact-format-checking).
 
 ### ArcGIS
 
@@ -560,6 +596,25 @@ enum, by:
 - examining the entity the Artefact represents, using a file's extension and ideally contents, or the properties and/or
   conformance information for a service
 
+#### Strict artefact format checking
+
+Some file formats, such as GeoPDF, GeoJSON and GeoTIFF, are ambiguous and cannot be reliably determined by a file
+extension alone. For some ambiguous formats, all variants are supported (such as PDF and GeoPDF). For others, only
+certain variants are supported (such as GeoJSON and GeoTIFF, where regular JSON and GeoTIFF variants are unsupported).
+
+The `ArtefactFormat` class includes logic to check ambiguous formats by examining the file contents, where available.
+Where not available, an `ArtefactFormatAmbiguousError` exception will be raised where a strict checking mode is used.
+
+This mode is enabled by default, but can be disabled where needed.
+
+<!-- pyml disable md028 -->
+> [!WARNING]
+> Strict checking is not a definitive process and MAY produce false positives and negatives.
+
+> [!CAUTION]
+> Strict checking DOES NOT constitute any form of virus and/or malware checking.
+<!-- pyml enable md028 -->
+
 ### File artefacts
 
 `lantern.lib.magic_distribution.models.artefact.ArtefactFile`
@@ -568,8 +623,12 @@ Represents information held in a stored or virtual file of a particular type in 
 file extension.
 
 File artefacts MAY be local (using `lantern.lib.magic_distribution.models.artefact.ArtefactLocalFile`), where the file
-contents is available and the [Format](#artefact-formats) can be reliably determined (as file extensions are not
-definitive in some cases).
+contents is available, and file properties (such as size, checksums and [Format](#artefact-formats)) can be reliably
+determined (see [Strict Format Checking](#strict-artefact-format-checking) for example).
+
+File artefacts MAY also be remote (using [SharePoint](#sharepoint-file-artefacts) / [Ramadda](#ramadda-file-artefacts)),
+where file content is not available, without expensive downloads, and file properties MAY (or MAY NOT) be available
+through system and/or user maintained metadata.
 
 ### Service artefacts
 

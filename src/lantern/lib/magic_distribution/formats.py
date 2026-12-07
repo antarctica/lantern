@@ -38,6 +38,14 @@ class ArtefactFormatNotSupportedError(Exception):
     """Raised when a requested ArtefactFormat is known but unsupported."""
 
 
+class ArtefactFormatAmbiguousError(Exception):
+    """
+    Raised when a requested ArtefactFormat cannot be fully determined and is required to be.
+
+    I.e. Where strict format checking is required but a file cannot be read for ambiguous formats such as GeoTIFF.
+    """
+
+
 class ArtefactInaccessibleError(Exception):
     """
     Raised when a requested artefact cannot be accessed and its format cannot be checked.
@@ -455,8 +463,8 @@ class ArtefactFormats:
         return False
 
     @staticmethod
-    def _get_file_extension(file: Path | IO[bytes], name: str | None = None) -> str:
-        """Normalise opening an input file from a path or existing IO buffer."""
+    def _get_file_extension(file: Path | IO[bytes] | None, name: str | None = None) -> str:
+        """Normalise opening an input file from a path, existing IO buffer or, if necessary, file name only."""
         if isinstance(file, Path):
             return "".join(file.suffixes).lower()
         if isinstance(name, str):
@@ -476,18 +484,25 @@ class ArtefactFormats:
             yield file
 
     @classmethod
-    def check_file_supported(cls, file: Path | IO[bytes], name: str | None = None) -> None:
+    def check_file_supported(cls, file: Path | IO[bytes] | None, name: str | None = None, strict: bool = True) -> None:
         """
         Check if a file is supported based on extension and additional checks.
 
-        `file` may be a `pathlib.Path`, or a binary file-like object together with a `name` including file extension.
+        `file` may be a:
+        - `pathlib.Path`, for a file which can be read directly
+        - a binary file-like object together with a required `name` including file extension
+        - where `strict=False`, `None`, with a required `name` including file extension, where files which cannot be
+          read (e.g. a file URL)
 
-        Distinguishes between georeferenced and non-georeferenced formats where:
-        - both formats are supported but are distinguished (e.g. PDFs and GeoPDFs are both supported)
-        - only georeferenced instances are supported (e.g. GeoJSON vs JSON where only GeoJSON is supported)
+        Where a `file` is provided:
+        - distinguishes between georeferenced and non-georeferenced formats where:
+          - both formats are supported but are distinguished (e.g. PDFs and GeoPDFs are both supported)
+          - only georeferenced instances are supported (e.g. GeoJSON vs JSON where only GeoJSON is supported)
+        - checks the contents of zip archives for formats consisting of multiple files and/or allowing compression
+          (e.g. Shapefile)
 
-        Checks the contents of zip archives for formats consisting of multiple files and/or allowing compression
-        (e.g. Shapefile).
+        If `strict=False` and `file` is not provided, JSON and TIFF files are assumed to be spatially enabled. If
+        `True`, an ArtefactFormatAmbiguousError() exception is raised.
 
         Note: Media types are not checked as Python's `mimetypes` lookup maps to file extensions, which we already have
         a controlled list of.
@@ -512,6 +527,11 @@ class ArtefactFormats:
         if file_ext not in {*geojson_exts, *geotiff_exts, *gpkg_z_exts, *shp_z_exts}:
             return  # known, unambiguous, format
 
+        if not file:
+            if strict:
+                raise ArtefactFormatAmbiguousError()
+            return  # known, unambiguous, format
+
         with cls._open_binary(file) as f:
             if file_ext in geojson_exts and not cls._check_file_geojson(f):
                 msg = "Non-Geo JSON is not supported."
@@ -527,25 +547,38 @@ class ArtefactFormats:
                 raise ArtefactFormatNotSupportedError(msg) from None
 
     @classmethod
-    def get_file_format(cls, file: Path | IO[bytes], name: str | None = None) -> ArtefactFormat:
+    def get_file_format(
+        cls, file: Path | IO[bytes] | None, name: str | None = None, strict: bool = True
+    ) -> ArtefactFormat:
         """
         Get the format for a supported file.
 
-        `file` may be a `pathlib.Path`, or a binary file-like object together with a `name` including file extension.
+        `file` may be a `pathlib.Path`, a binary file-like object or None where file contents is not available
+        (e.g. a URL to a file). If `file` is not a Path, a file `name`, including file extension, is required.
 
         Implicitly checks format is supported.
 
-        Raises `ArtefactFormatUnknownError` or `ArtefactFormatNotSupportedError` if not supported.
+        Raises:
+        - `ArtefactFormatUnknownError` or `ArtefactFormatNotSupportedError` if not supported
+        - `ArtefactFormatAmbiguousError` if file is not available and `strict=True`
+
+        Where strict=False:
+        - all *.json documents are assumed to be GeoJSON
+        - all *.tiff images are assumed to be GeoTIFFs
 
         Intended for use in Artefact classes.
         """
         geopdf_format = cls.get_by_label(ArtefactFormatLabel.GEOPDF)
         file_ext = cls._get_file_extension(file=file, name=name)
 
-        cls.check_file_supported(file=file, name=name)  # may raise ArtefactFormatUnknown or NotSupported errors
+        cls.check_file_supported(
+            file=file, name=name, strict=strict
+        )  # may raise ArtefactFormatUnknown, ArtefactFormatAmbiguous or NotSupported errors
 
         # explicitly check for GeoPDFs as they don't have a distinct file extension and we allow non-GeoPDFs
-        if file_ext in geopdf_format.extensions:
+        if not file and strict and file_ext in geopdf_format.extensions:
+            raise ArtefactFormatAmbiguousError()
+        if file and file_ext in geopdf_format.extensions:
             with cls._open_binary(file) as f:
                 return geopdf_format if cls._check_file_geopdf(f) else cls.get_by_label(ArtefactFormatLabel.PDF)
 

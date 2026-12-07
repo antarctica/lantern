@@ -425,7 +425,7 @@ class GitLabStore(StoreBase):
         results = self._commit(records=records, title=title, message=message, author=author)
 
         if results.commit is None:
-            self._logger.info("No records pushed, skipping cache invalidation")
+            self._logger.info("No records pushed")
             return empty_results
 
         self._logger.info("Push successful as commit '%s'", results.commit)

@@ -374,7 +374,7 @@ class TestGitLabStore:
         if mode == "none":
             assert "No records to push, skipping" in caplog.text
         elif mode == "noop":
-            assert "No records pushed, skipping cache invalidation" in caplog.text
+            assert "No records pushed" in caplog.text
         else:
             assert "Push successful as commit" in caplog.text
 

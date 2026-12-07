@@ -215,14 +215,14 @@ class MagicResourceDistributionClient:
 
         if item_id:
             graph_url = f"{self._graph_base}/drives/{self._drive_id}/items/{item_id}"
-            self._logger.info("Fetching drive item info by ID %s", item_id)
+            self._logger.debug("Fetching drive item info by ID %s", item_id)
         elif item_path:
             graph_url = f"{self._graph_base}/drives/{self._drive_id}/root:/{item_path}"
-            self._logger.info("Fetching drive item info by path %s", item_path)
+            self._logger.debug("Fetching drive item info by path %s", item_path)
         elif item_url:
             share_url = "u!" + urlsafe_b64encode(item_url.encode("utf-8")).decode().rstrip("=")
             graph_url = f"{self._graph_base}/shares/{share_url}/driveItem"
-            self._logger.info("Fetching drive item info by URL %s", item_url)
+            self._logger.debug("Fetching drive item info by URL %s", item_url)
             self._logger.debug("Encoded sharing URL: %s", share_url)
         else:
             msg = "Drive Item ID, path or URL required, none supplied."
@@ -259,7 +259,7 @@ class MagicResourceDistributionClient:
 
         [1] https://learn.microsoft.com/en-us/graph/api/resources/fieldvalueset
         """
-        self._logger.info("Fetching metadata for drive item: %s", item_id)
+        self._logger.debug("Fetching metadata for drive item: %s", item_id)
         resp = self._request(
             HTTPMethod.GET, url=f"{self._graph_base}/drives/{self._drive_id}/items/{item_id}/listItem/fields"
         )
@@ -395,7 +395,7 @@ class MagicResourceDistributionClient:
 
     def _create_sharepoint_artefact(self, drive_item: dict) -> ArtefactSharePointFile:
         """Create SharePoint Artefact from a Drive Item and associated List Fields."""
-        self._logger.info("Constructing artefact for Drive Item: %s", drive_item)
+        self._logger.debug("Constructing artefact for Drive Item: %s", drive_item)
         metadata = cast("ArtefactMetadata", self._get_metadata(drive_item["id"]))
         return ArtefactSharePointFile(drive_item=drive_item, list_metadata=metadata, proxy_base=self._proxy_base)
 

@@ -11,10 +11,10 @@ interactions:
       User-Agent:
       - python-requests/2.34.2
     method: GET
-    uri: https://x.arcgis.com/x/arcgis/rest/services/x/FeatureServer/0/query?f=geojson&where=1%3D1&outFields=%2A&returnGeometry=true&returnIdsOnly=false&token=x
+    uri: https://x.arcgis.com/x/arcgis/rest/services/x/FeatureServer/0/query?f=geojson&where=1%3D1&outFields=%2A&returnGeometry=true&geometryPrecision=6&returnIdsOnly=false&token=x
   response:
     body:
-      string: "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"id\":1,\"geometry\":{\"type\":\"Point\",\"coordinates\":[1,1]},\"properties\":{\"OBJECTID\":1}}]}"
+      string: "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"id\":1,\"geometry\":{\"type\":\"Point\",\"coordinates\":[1.123456,1.234567]},\"properties\":{\"OBJECTID\":1}}]}"
     headers:
       Accept-Ranges:
       - bytes

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 from datetime import UTC, datetime
-from functools import cached_property, partial
+from functools import cached_property
 from http import HTTPMethod
 from io import BytesIO
 from json import JSONDecodeError
@@ -22,7 +22,6 @@ from lantern.lib.magic_distribution.arcgis.models.artefact import ArtefactArcGis
 from lantern.lib.magic_distribution.arcgis.utils import (
     HTTPArcGISTokenAuth,
     check_arcgis_error,
-    geojson_constructor,
     normalise_arcgis_html,
     sharing_level_parameters,
     snake_to_camel_case,
@@ -188,13 +187,21 @@ class ArcGisClient:
         res = self._request(
             method=HTTPMethod.GET,
             url=url,
-            params={"where": "1=1", "outFields": "*", "returnGeometry": "true", "returnIdsOnly": "false"},
+            params={
+                "where": "1=1",
+                "outFields": "*",
+                "returnGeometry": "true",
+                "geometryPrecision": precision,
+                "returnIdsOnly": "false",
+            },
             format_="geojson",
         )
 
         try:
-            fc = res.json(object_hook=partial(geojson_constructor, precision=precision))
-        except JSONDecodeError as e:
+            fc = FeatureCollection(**res.json())
+        except (JSONDecodeError, TypeError) as e:
+            # TypeError raised where a required feature collection property is missing from response
+            # (e.g.: 'missing required positional argument - features')
             msg = "GeoJSON parse error"
             raise ValueError(msg) from e
         if not isinstance(fc, FeatureCollection) or not fc.is_valid:

@@ -143,17 +143,6 @@ class TestArcGisClient:
     @pytest.mark.cov()
     @pytest.mark.vcr
     @pytest.mark.block_network
-    def test_fetch_fs_layer_features_geojson_precision(self, fx_lib_arcgis_client: ArcGisClient):
-        """Can get features as a GeoJSON feature collection at a given coordinate precision."""
-        expected = [1.235, 1.235]  # rounded from [1.23456789, 1.23456789]
-        result = fx_lib_arcgis_client.fetch_fs_layer_features_geojson(
-            service_endpoint="https://x.arcgis.com/x/arcgis/rest/services/x/FeatureServer", precision=3
-        )
-        assert result["features"][0]["geometry"]["coordinates"] == expected
-
-    @pytest.mark.cov()
-    @pytest.mark.vcr
-    @pytest.mark.block_network
     @pytest.mark.parametrize("variant", ["invalid_type", "missing_key", "invalid_feature"])
     def test_fetch_fs_layer_features_geojson_invalid(self, fx_lib_arcgis_client: ArcGisClient, variant: str):
         """

@@ -13,6 +13,7 @@ from werkzeug import Response
 from lantern.lib.magic_distribution.arcgis.utils import ArcGISAuthError, ArcGISRequestError, HTTPArcGISTokenAuth
 from lantern.lib.magic_distribution.formats import (
     ArtefactFormat,
+    ArtefactFormatAmbiguousError,
     ArtefactFormatLabel,
     ArtefactFormatNotSupportedError,
     ArtefactFormats,
@@ -219,11 +220,12 @@ class TestArtefactsFormats:
         [
             (artefacts_path / "png" / "sample.png", None),
             (BytesIO(b""), "x.png"),
+            (None, "x.png"),
             (artefacts_path / "tiff_geo" / "sample.tiff", None),
             (artefacts_path / "geojson" / "sample.json", None),
         ],
     )
-    def test_check_file_supported(self, file: Path | IO[bytes], name: str | None):
+    def test_check_file_supported(self, file: Path | IO[bytes] | None, name: str | None):
         """
         Can determine supported formats by file extension and contents where ambiguous.
 
@@ -258,11 +260,24 @@ class TestArtefactsFormats:
         with pytest.raises(ArtefactFormatNotSupportedError):
             ArtefactFormats.check_file_supported(file=file)
 
+    @pytest.mark.cov()
+    @pytest.mark.parametrize("name", ["x.json", "sample.tiff"])  # possibly non-geo JSON/Tiff
+    @pytest.mark.parametrize("strict", [True, False])
+    def test_check_file_ambiguous(self, name: str, strict: bool):
+        """Cannot determine supported status for ambiguous formats based on file extension only if strict checking."""
+        if not strict:
+            ArtefactFormats.check_file_supported(file=None, name=name, strict=strict)
+            return
+
+        with pytest.raises(ArtefactFormatAmbiguousError):
+            ArtefactFormats.check_file_supported(file=None, name=name, strict=strict)
+
     @pytest.mark.parametrize(
         ("file", "name", "expected"),
         [
             (artefacts_path / "csv" / "sample.csv", None, ArtefactFormatLabel.CSV),
             (BytesIO(b""), "x.csv", ArtefactFormatLabel.CSV),
+            (None, "x.csv", ArtefactFormatLabel.CSV),
             (artefacts_path / "fpl" / "sample.fpl", None, ArtefactFormatLabel.FPL),
             (artefacts_path / "gpx" / "sample.gpx", None, ArtefactFormatLabel.GPX),
             (artefacts_path / "jpeg" / "sample.jpg", None, ArtefactFormatLabel.JPEG),
@@ -279,7 +294,7 @@ class TestArtefactsFormats:
             (artefacts_path / "tiff_geo" / "sample.tiff", None, ArtefactFormatLabel.GEOTIFF),
         ],
     )
-    def test_get_file_format(self, file: Path | IO[bytes], name: str | None, expected: ArtefactFormatLabel):
+    def test_get_file_format(self, file: Path | IO[bytes] | None, name: str | None, expected: ArtefactFormatLabel):
         """
         Can get supported format by file extension and contents where ambiguous.
 
@@ -289,6 +304,26 @@ class TestArtefactsFormats:
         """
         result = ArtefactFormats.get_file_format(file=file, name=name)
         assert result.label == expected
+
+    @pytest.mark.cov()
+    @pytest.mark.parametrize(
+        ("name", "expected"),
+        [
+            ("x.pdf", ArtefactFormatLabel.PDF),
+            ("x.json", ArtefactFormatLabel.GEOJSON),
+            ("x.tiff", ArtefactFormatLabel.GEOTIFF),
+        ],
+    )
+    @pytest.mark.parametrize("strict", [True, False])
+    def test_get_file_ambiguous(self, name: str, expected: ArtefactFormatLabel, strict: bool):
+        """Can get assumed format where ambiguous based on file extension if not strict checking."""
+        if not strict:
+            result = ArtefactFormats.get_file_format(file=None, name=name, strict=strict)
+            assert result.label == expected
+            return
+
+        with pytest.raises(ArtefactFormatAmbiguousError):
+            ArtefactFormats.get_file_format(file=None, name=name, strict=strict)
 
     @pytest.mark.cov()
     @pytest.mark.parametrize(

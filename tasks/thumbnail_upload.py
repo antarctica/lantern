@@ -135,7 +135,7 @@ def _get_args(  # noqa: C901, PLR0912, PLR0915
     if not isinstance(image_path, Path):
         raise TypeError(msg) from None
     try:
-        fmt = ArtefactFormats.get_file_format(file=image_path)
+        fmt = ArtefactFormats.get_file_format(file=image_path, strict=True)
     except (ArtefactFormatUnknownError, ArtefactFormatNotSupportedError) as e:
         msg = "Image format unknown"
         raise RuntimeError(msg) from e

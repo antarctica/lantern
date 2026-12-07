@@ -77,7 +77,10 @@ class ArtefactBase(ABC):
         """
         Check artefact is a supported type.
 
-        May raise `ArtefactFormatUnknownError` or `ArtefactFormatNotSupportedError` if unknown or explicitly unsupported.
+        May raise:
+        - `ArtefactFormatUnknownError`      if format is unknown
+        - `ArtefactFormatNotSupportedError` if format is known and explicitly unsupported
+        - `ArtefactFormatAmbiguousError`    if format can't be precisely determined and ambiguous formats aren't allowed
         """
 
 
@@ -164,9 +167,11 @@ class ArtefactLocalFile(ArtefactFile):
         """
         Artefact format.
 
-        Raises ArtefactFormatUnknownError, ArtefactFormatNotSupportedError if not supported.
+        Raises:
+        - ArtefactFormatUnknownError, ArtefactFormatNotSupportedError if not supported
+        - ArtefactFormatAmbiguousError if format cannot be determined sufficiently
         """
-        return ArtefactFormats.get_file_format(self._artefact, name=self.name)
+        return ArtefactFormats.get_file_format(self._artefact, name=self.name, strict=True)
 
     def validate_format(self) -> None:
         """

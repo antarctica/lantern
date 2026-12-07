@@ -312,6 +312,9 @@ Add Esri ArcGIS Online item to a record as a distribution option.
 Examples:
 
 ```shell
+# set source ArcGIS item and target record config, without interaction
+% task esri-record --force --record ./import/af4acf4d-af76-46f8-bc6a-928cf72fa9ae.json --item 27a7eda22cf249748502ddfc3d31d6bf
+% task esri-record --force --record ./import/07a2f1fc-d2a1-4397-96d4-6d0792467ca7.json --item https://maps.arcgis.com/home/item.html?id=4aad456e13d24c27a11fb05426332823#overview'
 ```
 
 ### `ramadda-record`
@@ -326,8 +329,6 @@ Examples:
 
 ```shell
 # set source record config and target item, without interaction
-% task esri-record --force --record ./import/af4acf4d-af76-46f8-bc6a-928cf72fa9ae.json --target 27a7eda22cf249748502ddfc3d31d6bf
-% task esri-record --force --record ./import/07a2f1fc-d2a1-4397-96d4-6d0792467ca7.json --target https://maps.arcgis.com/home/item.html?id=4aad456e13d24c27a11fb05426332823#overview'
 % task ramadda-record --force --record ./import/c6e4ecd1-e023-435c-a437-9b3687b46b3e.json --entry https://ramadda.data.bas.ac.uk/repository/entry/show?entryid=c6e4ecd1-e023-435c-a437-9b3687b46b3e
 ```
 

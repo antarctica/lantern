@@ -31,6 +31,20 @@ class ArtefactBase(ABC):
     def __init__(self, resource_id: str) -> None:
         self._resource_id = resource_id
 
+    def __eq__(self, other: object) -> bool:
+        """
+        Equality comparison.
+
+        Uses artefact ID only as this should sufficiently distinguish artefacts.
+        """
+        if not isinstance(other, ArtefactBase):
+            return NotImplemented
+        return self.artefact_id == other.artefact_id
+
+    def __hash__(self) -> int:
+        """Hash value."""
+        return hash(self.artefact_id)
+
     @property
     @abstractmethod
     def _artefact_hash(self) -> str:

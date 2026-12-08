@@ -37,6 +37,10 @@ Wherever possible, a reference to an issue in the project issue tracker should b
 * Initial and minimal support for file artefacts from Ramadda
 * `ramadda-record` development task for adding distribution options to a record for files in a Ramadda entry
 
+### Fixed
+
+* Missing equality method in MAGIC distribution Artefacts base class based on artefact ID
+
 ### Changed
 
 * Improving `esri-item` development task to better handle public permissions

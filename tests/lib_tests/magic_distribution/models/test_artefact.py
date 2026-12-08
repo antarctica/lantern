@@ -31,13 +31,14 @@ class FakeArtefactBase(ArtefactBase):
 
     def __init__(self, resource_id: str, format_: ArtefactFormat, **kwargs: Any) -> None:
         # noinspection argument-list
-        super().__init__(resource_id=resource_id, **kwargs)
+        self._hash_value = kwargs.pop("hash_value", "x")
+        super().__init__(resource_id=resource_id)
         self._format = format_
 
     @property
     def _artefact_hash(self) -> str:
         """Value to use for constructing the artefact ID."""
-        return "x"
+        return self._hash_value
 
     @property
     def format(self) -> ArtefactFormat:
@@ -104,6 +105,26 @@ class TestArtefactBase:
         assert artefact.resource_id == expected_str
         assert artefact.format_label == ArtefactFormatLabel.CSV
         assert artefact.distribution_format == expected_dist_fmt
+
+    @pytest.mark.parametrize(
+        ("other", "expected"),
+        [
+            (FakeArtefactBase(resource_id="x", format_=ArtefactFormats.file_formats[0]), True),
+            (FakeArtefactBase(resource_id="x", format_=ArtefactFormats.file_formats[1]), True),
+            (FakeArtefactBase(resource_id="x", format_=ArtefactFormats.file_formats[1], hash_value="y"), False),
+            ("x", False),
+        ],
+    )
+    def test_compare(self, other: ArtefactBase, expected: bool):
+        """Can compare equal and not equal instances based on artefact ID."""
+        base = FakeArtefactBase(resource_id="x", format_=ArtefactFormats.file_formats[0])
+
+        if expected:
+            assert base == other
+            assert hash(base) == hash(other)
+        else:
+            assert base != other
+            assert hash(base) != hash(other)
 
 
 class TestArtefactFile:

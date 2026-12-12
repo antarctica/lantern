@@ -41,6 +41,7 @@ class Args:
     author_email: str
     # other
     webhook: str | None = None
+    logs_url: str | None = None
     use_cache: bool = True
 
 
@@ -174,8 +175,21 @@ def _publish_records(
         logger.info("* %s/-/items/%s", base_url, identifier)
 
 
-def _webhook(logger: logging.Logger, config: Config, commit: GitUpsertResults, mr_url: str, wh_url: str) -> None:
-    """Trigger webhook if set."""
+def _webhook(
+    logger: logging.Logger,
+    config: Config,
+    commit: GitUpsertResults,
+    mr_url: str,
+    wh_url: str,
+    env: SiteEnvironment,
+    base_url: str,
+    logs_url: str | None,
+) -> None:
+    """
+    Trigger webhook if set.
+
+    Payload contents is governed by the accompanying JSON Schema.
+    """
     logger.info("Sending webhook to '%s'", wh_url)
     payload = {
         "commit": {
@@ -186,14 +200,19 @@ def _webhook(logger: logging.Logger, config: Config, commit: GitUpsertResults, m
             "url": f"{config.TEMPLATES_ITEM_VERSIONS_ENDPOINT}/-/commit/{commit.commit}",
         },
         "merge_request": {"url": mr_url},
+        "context": {"environment": env, "base_url": base_url},
     }
+    if logs_url:
+        payload["context"]["logs_url"] = logs_url
     logger.info("Webhook payload:")
     logger.info(payload)
+
     resp = requests.post(wh_url, json=payload, timeout=30)
     resp.raise_for_status()
 
 
 def _run(logger: logging.Logger, config: Config, args: Args) -> None:
+    """Execute workflow."""
     s3 = S3Client(
         "s3",
         aws_access_key_id=config.SITE_UNTRUSTED_AWS_ACCESS_ID,
@@ -219,11 +238,20 @@ def _run(logger: logging.Logger, config: Config, args: Args) -> None:
     _publish_records(logger=logger, catalogue=catalogue, args=args, base_url=base_url, identifiers=identifiers)
 
     if args.webhook:
-        _webhook(logger=logger, config=config, commit=commit, mr_url=mr_url, wh_url=args.webhook)
+        _webhook(
+            logger=logger,
+            config=config,
+            commit=commit,
+            mr_url=mr_url,
+            wh_url=args.webhook,
+            env=args.env,
+            base_url=base_url,
+            logs_url=args.logs_url,
+        )
 
 
 def parse_args() -> Args:  # pragma: no cover
-    """Parse and validate script arguments."""
+    """Parse and validate workflow arguments."""
     parser = argparse.ArgumentParser(description="Import and publish catalogue records.")
     parser.add_argument(
         "--site",
@@ -246,6 +274,7 @@ def parse_args() -> Args:  # pragma: no cover
     parser.add_argument("--author-name", type=str, required=True, help="Changeset author name")
     parser.add_argument("--author-email", type=str, required=True, help="Changeset author email")
     parser.add_argument("--webhook", type=str, help="Optional webhook URL")
+    parser.add_argument("--logs-url", type=str, help="Optional logs URL")
     parser.add_argument("--no-cache", action="store_false", dest="use_cache", help="Disable records cache")
     args_ns = parser.parse_args()
 

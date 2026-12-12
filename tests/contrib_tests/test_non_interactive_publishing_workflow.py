@@ -8,6 +8,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
+from importlib_resources import as_file as resources_as_file
+from importlib_resources import files as resources_files
+from jsonschema import validate
 from pytest_httpserver import HTTPServer, RequestMatcher
 from werkzeug import Response
 
@@ -272,10 +275,22 @@ class TestPublishingWorkflow:
             use_cache=args.use_cache,
         )
 
-    def test_webhook(self, fx_logger: logging.Logger, fx_config: Config, httpserver: HTTPServer):
+    @staticmethod
+    def _validate_webhook_payload(payload: dict) -> None:
+        """Check webhook payload conforms to advertised JSON schema."""
+        with (
+            resources_as_file(resources_files("lantern.contrib")) as resources_path,
+            resources_path.joinpath("non-interactive-publishing-workflow-schema.json").open() as f,
+        ):
+            schema = json.load(f)
+        validate(instance=payload, schema=schema)
+
+    @pytest.mark.parametrize("with_logs", [False, True])
+    def test_webhook(self, fx_logger: logging.Logger, fx_config: Config, httpserver: HTTPServer, with_logs: bool):
         """Can post workflow results to webhook."""
         _route = "/webhook"
         httpserver.expect_request(_route).respond_with_response(Response(status=HTTPStatus.ACCEPTED))
+
         expected = {
             "commit": {
                 "branch": "x",
@@ -284,8 +299,11 @@ class TestPublishingWorkflow:
                 "updated_identifiers": [],
                 "url": f"{fx_config.TEMPLATES_ITEM_VERSIONS_ENDPOINT}/-/commit/x",
             },
-            "merge_request": {"url": "x"},
+            "merge_request": {"url": f"{fx_config.TEMPLATES_ITEM_VERSIONS_ENDPOINT}/-/merge_requests/x"},
+            "context": {"environment": "live", "base_url": "https://example.com"},
         }
+        if with_logs:
+            expected["context"]["logs_url"] = "https://example.com/logs"
 
         commit = GitUpsertResults(
             branch=expected["commit"]["branch"],
@@ -299,11 +317,15 @@ class TestPublishingWorkflow:
             commit=commit,
             mr_url=expected["merge_request"]["url"],
             wh_url=httpserver.url_for(_route),
+            env=expected["context"]["environment"],
+            base_url=expected["context"]["base_url"],
+            logs_url=expected["context"]["logs_url"] if with_logs else None,
         )
 
         httpserver.assert_request_made(RequestMatcher(_route))
-        for _request, response in httpserver.iter_matching_requests(RequestMatcher(_route)):
-            assert _request.json == expected
+        for request, response in httpserver.iter_matching_requests(RequestMatcher(_route)):
+            self._validate_webhook_payload(request.json)
+            assert request.json == expected
             assert response.status_code == HTTPStatus.ACCEPTED
 
     @pytest.mark.parametrize("state", ["no-records", "no-identifiers", "testing", "live-webhook"])
@@ -378,11 +400,16 @@ class TestPublishingWorkflow:
                 commit=commit,
                 mr_url="merge-request-url",
                 wh_url=args.webhook,
+                env="live",
+                base_url="https://example.com",
+                logs_url=None,
             )
         else:
             webhook.assert_not_called()
 
-    def test_parse_args(self, tmp_path: Path):
+    @pytest.mark.parametrize("with_log_url", [False, True])
+    @pytest.mark.parametrize("with_no_cache", [False, True])
+    def test_parse_args(self, tmp_path: Path, with_log_url: bool, with_no_cache: bool):
         """Can use argparse to get workflow arguments."""
         import_path = tmp_path / "records"
         import_path.mkdir()
@@ -411,8 +438,11 @@ print(json.dumps(d))
             author_name="Connie Watson",
             author_email="conwat@bas.ac.uk",
             webhook="https://example.com/webhook",
+            logs_url="https://example.com/logs" if with_log_url else None,
+            use_cache=not with_no_cache,  # parameter sets inverse
         )
 
+        FLAG = "!FLAG!"  # noqa: N806
         args = {
             "--site": expected.env,
             "--path": str(expected.path),
@@ -425,11 +455,16 @@ print(json.dumps(d))
             "--author-email": expected.author_email,
             "--webhook": expected.webhook,
         }
+        if with_no_cache:
+            args["--no-cache"] = FLAG
+        if with_log_url:
+            args["--logs-url"] = expected.logs_url
         result = subprocess.run(  # noqa: S603
             [
                 sys.executable,
                 str(script_path),
-                *[f"{opt}={val}" for opt, val in args.items()],
+                *[f"{opt}" for opt, val in args.items() if val == FLAG],
+                *[f"{opt}={val}" for opt, val in args.items() if val != FLAG],
             ],
             capture_output=True,
             text=True,

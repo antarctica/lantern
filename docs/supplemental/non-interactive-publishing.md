@@ -47,11 +47,11 @@ To manually update a record within a branch managed via automation:
 - [Update](/docs/usage.md#updating-records) records, ensuring to select records from the relevant workflow branch
 - [Import](/docs/usage.md#importing-records) the record, ensuring to target the relevant workflow branch
 
-This will not update the (original) record from the default branch (created during [Bootstrapping](#bootstrapping).
+This will not update the (original) record in the default branch (created during [Bootstrapping](#bootstrapping).
 Depending on the nature of the change you MAY wish to manually merge the workflow branch back into the default branch.
 
 > [!TIP]
-> Automation scripts will automatically recreate the workflow-branch when next triggered via
+> Automation scripts should automatically recreate the relevant workflow branch when next triggered in
 > [Routine Usage](#routine-usage).
 
 ### Example
@@ -124,6 +124,42 @@ If successful, a POST request will be made to the configured URL, with a JSON pa
 
 > [!TIP]
 > See `lantern.contrib.non-interactive-publishing-workflow-schema.json` for a JSON Schema and an example payload.
+
+### Power Automate webhook receiver
+
+To use a Power Automate flow as a webhook receiver:
+
+- use a HTTP Request trigger
+  - who can trigger the flow: *Anyone*
+  - request body JSON schema: `{"type": "object", "properties": {}}`
+  - method (advanced properties): *POST*
+- add a Parse JSON action (from data operations):
+  - content: `triggerBody()`
+  - schema: as per the schema referenced in [Webhook](#webhook)
+
+> [!TIP]
+> Using the Parse JSON action provides richer references to webhook payload properties, and validates the payload.
+
+To construct a list of links to new and updated records with HTML formatting:
+
+```text
+if(
+  empty(union(triggerBody()?['commit']?['new_identifiers'], triggerBody()?['commit']?['updated_identifiers'])),
+  '',
+  concat(
+    '<ul><li>',
+    body('Parse')?['context']?['base_url'],
+    join(
+      union(triggerBody()?['commit']?['new_identifiers'], triggerBody()?['commit']?['updated_identifiers']),
+      concat('</li><li>', body('Parse')?['context']?['base_url'])
+    ),
+    '</li></ul>'
+  )
+)
+```
+
+> [!NOTE]
+> This assumes the Parse JSON action is used named 'Parse', not 'Parse JSON' (used by Power Automate by default).
 
 ## Records cache
 

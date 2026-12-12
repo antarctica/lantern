@@ -1,50 +1,106 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Lantern Non-interactive record publishing workflow payload",
-  "description": "Payload definition for non-interactive publishing workflow webhook.",
+  "title": "Lantern webhook",
+  "description": "Payload definition for Lantern non-interactive record publishing workflow webhooks.",
   "type": "object",
-  "required": ["commit", "merge_request"],
+  "required": [
+    "commit",
+    "merge_request"
+  ],
   "additionalProperties": false,
   "properties": {
     "commit": {
       "title": "Commit",
+      "description": "Summary of git commit representing changeset.",
       "type": "object",
-      "required": ["branch", "commit", "url"],
+      "required": [
+        "branch",
+        "commit",
+        "url"
+      ],
       "additionalProperties": false,
       "properties": {
         "branch": {
           "title": "Branch",
-          "description": "Git branch representing changeset.",
+          "description": "Target git branch.",
           "type": "string"
         },
         "commit": {
           "title": "Commit SHA",
-          "description": "SHA-1 identifier representing git commit.",
+          "description": "SHA-1 git commit identifier.",
           "type": "string"
         },
         "new_identifiers": {
           "title": "New record identifiers",
-          "description": "List of file identifiers for any new records committed.",
+          "description": "File identifiers for any new records committed.",
           "type": "array",
-          "items": {"type": "string"}
+          "items": {
+            "type": "string"
+          }
         },
         "updated_identifiers": {
           "title": "Updated record identifiers",
-          "description": "List of file identifiers for any updated records committed.",
+          "description": "File identifiers for any updated records committed.",
           "type": "array",
-          "items": {"type": "string"}
+          "items": {
+            "type": "string"
+          }
         },
-        "url": {"title": "Commit URL", "type": "string", "format": "uri"}
+        "url": {
+          "title": "Commit URL",
+          "description": "More information about the commit.",
+          "type": "string",
+          "format": "uri"
+        }
       }
     },
     "merge_request": {
-      "title": "Merge request information",
+      "title": "Merge request",
       "description": "GitLab merge request representing changeset.",
       "type": "object",
-      "required": ["url"],
+      "required": [
+        "url"
+      ],
       "additionalProperties": false,
       "properties": {
-        "url": {"title": "Merge request URL", "type": "string", "format": "uri"}
+        "url": {
+          "title": "Merge request URL",
+          "description": "More information about the merge request.",
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "context": {
+      "title": "Additional context",
+      "description": "Information useful for consuming applications.",
+      "type": "object",
+      "required": [
+        "environment",
+        "base_url"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "environment": {
+          "title": "Environment",
+          "description": "Label for the selected environment.",
+          "type": "string",
+          "enum": [
+            "preview",
+            "testing",
+            "live"
+          ]
+        },
+        "base_url": {
+          "title": "Base URL",
+          "description": "Base URL to use for constructing links to records.",
+          "type": "string",
+          "format": "uri"
+        },
+        "logs_url": {
+          "title": "Logs URL",
+          "description": "Optional processing logs."
+        }
       }
     }
   },
@@ -63,6 +119,10 @@
       },
       "merge_request": {
         "url": "https://gitlab.example.com/MAGIC/lantern-records/-/merge_requests/123"
+      },
+      "context": {
+        "environment": "live",
+        "base_url": "https://example.com"
       }
     }
   ]

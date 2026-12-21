@@ -5,13 +5,13 @@ interactions:
       Accept:
       - application/json
       Accept-Encoding:
-      - gzip, deflate, zstd
+      - gzip, deflate
       Connection:
       - keep-alive
       User-Agent:
       - python-requests/2.34.2
     method: GET
-    uri: https://graph.microsoft.com/v1.0/drives/x/root:/x/file.csv
+    uri: https://graph.microsoft.com/v1.0/drives/x/root:/X/Y
   response:
     body:
       string: '{"error":{"code":"itemNotFound","message":"The resource could not be found."}}'
@@ -29,27 +29,99 @@ interactions:
       - chunked
       Vary:
       - Accept-Encoding
+      x-ms-ags-diagnostic:
+      - '{"ServerInfo":{"DataCenter":"UK South","Slice":"E","Ring":"5","ScaleUnit":"010","RoleInstance":"LO1PEPF0000627C"}}'
     status:
       code: 404
       message: Not Found
 - request:
-    body: "x,y\r\n10,19\r\n20,29\r\n30,39\r\n40,49\r\n50,59\r\n60,69\r\n70,79\r\n80,89\r\n90,99\r\n"
+    body: null
     headers:
       Accept:
       - application/json
       Accept-Encoding:
-      - gzip, deflate, zstd
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
+    method: GET
+    uri: https://graph.microsoft.com/v1.0/drives/x/root:/X
+  response:
+    body:
+      string: '{"@odata.context":"https://graph.microsoft.com/v1.0/$metadata#Collection(driveItem)/$entity","id":"x","name":"X","folder":{}}'
+    headers:
+      Cache-Control:
+      - no-store, no-cache
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; odata.metadata=minimal; odata.streaming=true; IEEE754Compatible=false;
+        charset=utf-8
+      Strict-Transport-Security:
+      - max-age=31536000
+      Transfer-Encoding:
+      - chunked
+      x-ms-ags-diagnostic:
+      - '{"ServerInfo":{"DataCenter":"UK South","Slice":"E","Ring":"5","ScaleUnit":"010","RoleInstance":"LO1PEPF00006277"}}'
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
+    method: GET
+    uri: https://graph.microsoft.com/v1.0/drives/x/root:/X/Y
+  response:
+    body:
+      string: '{"error":{"code":"itemNotFound","message":"The resource could not be found."}}'
+    headers:
+      Cache-Control:
+      - no-store, no-cache
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; odata.metadata=minimal; odata.streaming=true; IEEE754Compatible=false;
+        charset=utf-8
+      Strict-Transport-Security:
+      - max-age=31536000
+      Transfer-Encoding:
+      - chunked
+      Vary:
+      - Accept-Encoding
+      x-ms-ags-diagnostic:
+      - '{"ServerInfo":{"DataCenter":"UK South","Slice":"E","Ring":"5","ScaleUnit":"010","RoleInstance":"LO1PEPF00006274"}}'
+    status:
+      code: 404
+      message: Not Found
+- request:
+    body: '{"name": "Y", "folder": {}, "@microsoft.graph.conflictBehavior": "fail"}'
+    headers:
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip, deflate
       Connection:
       - keep-alive
       Content-Length:
-      - '68'
+      - '72'
+      Content-Type:
+      - application/json
       User-Agent:
       - python-requests/2.34.2
-    method: PUT
-    uri: https://graph.microsoft.com/v1.0/drives/x/root:/x/file.csv:/content
+    method: POST
+    uri: https://graph.microsoft.com/v1.0/drives/x/items/x/children
   response:
     body:
-      string: '{"@odata.context":"https://graph.microsoft.com/v1.0/$metadata#drives(''x'')/root/$entity","id":"x","file":{"hashes":{"quickXorHash":"vBt+32zMV3FjA3neqwmyIqtOE58="}},"name":"file.csv"}'
+      string: '{"@odata.context":"https://graph.microsoft.com/v1.0/$metadata#drives(''x'')/items(''x'')/children/$entity","id":"x","name":"Y","folder":{}}'
     headers:
       Cache-Control:
       - no-store, no-cache
@@ -57,88 +129,23 @@ interactions:
       - gzip
       Content-Type:
       - application/json;odata.metadata=minimal;odata.streaming=true;IEEE754Compatible=false;charset=utf-8
+      ETag:
+      - '"{602836A7-D9F8-420C-9F4F-8B4485498960},1"'
+      Location:
+      - https://bastestacuk.sharepoint.com/_api/v2.0/drives('x')/items('x')/children('x')
       OData-Version:
       - '4.0'
+      SPRequestDuration:
+      - '285'
       Strict-Transport-Security:
       - max-age=31536000
       Transfer-Encoding:
       - chunked
       Vary:
       - Accept-Encoding
+      x-ms-ags-diagnostic:
+      - '{"ServerInfo":{"DataCenter":"UK South","Slice":"E","Ring":"5","ScaleUnit":"010","RoleInstance":"LO1PEPF00006273"}}'
     status:
       code: 201
       message: Created
-- request:
-    body: '{"resource_id": "x", "artefact_id": "x", "artefact_fmt": "CSV", "artefact_sha256": "x", "unrestricted": false}'
-    headers:
-      Accept:
-      - application/json
-      Accept-Encoding:
-      - gzip, deflate, zstd
-      Connection:
-      - keep-alive
-      Content-Length:
-      - '121'
-      Content-Type:
-      - application/json
-      User-Agent:
-      - python-requests/2.34.2
-    method: PATCH
-    uri: https://graph.microsoft.com/v1.0/drives/x/items/x/listItem/fields
-  response:
-    body:
-      string: '{"@odata.context":"https://graph.microsoft.com/v1.0/$metadata#drives(''x'')/items(''x'')/listItem/fields/$entity","resource_id":"x","artefact_id":"x","artefact_fmt":"CSV","artefact_sha256":"x","unrestricted":false,"id":"1"}'
-    headers:
-      Cache-Control:
-      - no-cache
-      Content-Encoding:
-      - gzip
-      Content-Type:
-      - application/json;odata.metadata=minimal;odata.streaming=true;IEEE754Compatible=false;charset=utf-8
-      OData-Version:
-      - '4.0'
-      Strict-Transport-Security:
-      - max-age=31536000
-      Transfer-Encoding:
-      - chunked
-      Vary:
-      - Accept-Encoding
-    status:
-      code: 200
-      message: OK
-  # creating artefact to check
-- request:
-    body: null
-    headers:
-      Accept:
-      - application/json
-      Accept-Encoding:
-      - gzip, deflate, zstd
-      Connection:
-      - keep-alive
-      User-Agent:
-      - python-requests/2.34.2
-    method: GET
-    uri: https://graph.microsoft.com/v1.0/drives/x/items/x/listItem/fields
-  response:
-    body:
-      string: '{"@odata.context":"https://graph.microsoft.com/v1.0/$metadata#drives(''x'')/items(''x'')/listItem/fields/$entity","resource_id":"x","artefact_id":"x","unrestricted":false,"artefact_fmt":"CSV","artefact_sha256":"x","id":"1"}'
-    headers:
-      Cache-Control:
-      - no-cache
-      Content-Encoding:
-      - gzip
-      Content-Type:
-      - application/json;odata.metadata=minimal;odata.streaming=true;IEEE754Compatible=false;charset=utf-8
-      OData-Version:
-      - '4.0'
-      Strict-Transport-Security:
-      - max-age=31536000
-      Transfer-Encoding:
-      - chunked
-      Vary:
-      - Accept-Encoding
-    status:
-      code: 200
-      message: OK
 version: 1

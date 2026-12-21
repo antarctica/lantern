@@ -1,0 +1,46 @@
+interactions:
+- request:
+    body: '{"name": "X", "folder": {}, "@microsoft.graph.conflictBehavior": "fail"}'
+    headers:
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '72'
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+    method: POST
+    uri: https://graph.microsoft.com/v1.0/drives/x/items/x/children
+  response:
+    body:
+      string: '{"@odata.context":"https://graph.microsoft.com/v1.0/$metadata#drives(''x'')/items(''x'')/children/$entity","id":"x","name":"X"}'
+    headers:
+      Cache-Control:
+      - no-store, no-cache
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json;odata.metadata=minimal;odata.streaming=true;IEEE754Compatible=false;charset=utf-8
+      Location:
+      - https://bastestacuk.sharepoint.com/_api/v2.0/drives('x')/items('x')/children('x')
+      OData-Version:
+      - '4.0'
+      SPRequestDuration:
+      - '263'
+      Strict-Transport-Security:
+      - max-age=31536000
+      Transfer-Encoding:
+      - chunked
+      Vary:
+      - Accept-Encoding
+      x-ms-ags-diagnostic:
+      - '{"ServerInfo":{"DataCenter":"UK South","Slice":"E","Ring":"5","ScaleUnit":"002","RoleInstance":"LO1PEPF00003217"}}'
+    status:
+      code: 201
+      message: Created
+version: 1

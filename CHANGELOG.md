@@ -37,6 +37,8 @@ Wherever possible, a reference to an issue in the project issue tracker should b
 * Initial and minimal support for file artefacts from Ramadda
 * `ramadda-record` development task for adding distribution options to a record for files in a Ramadda entry
 * Additional context included in non-interactive publishing webhook payloads (base URL, environment, optional logs URL)
+* MAGIC distribution SharePoint client can create folders at any depth rather than only at the document library root
+* MAGIC distribution SharePoint client can upload files directly without needing an Artefact wrapper
 
 ### Fixed
 
@@ -48,6 +50,7 @@ Wherever possible, a reference to an issue in the project issue tracker should b
 * Preventing block elements rendering in base item titles, summaries and citations and item summary titles and purpose
 * Allowing file artefact formats to be determined from a file extension alone when a strict checking mode is disabled
 * Improving guidance on using webhooks in non-interactive publishing workflows
+* Refactoring SharePoint client into `SharePointClient` base and specific `MagicResourceDistributionClient` classes
 
 ## [0.16.1] - 2026-11-18
 

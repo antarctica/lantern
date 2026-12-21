@@ -43,8 +43,11 @@ from lantern.lib.magic_distribution.formats import ArtefactFormatLabel, Artefact
 from lantern.lib.magic_distribution.models.artefact import (
     ArtefactLocalFile,
 )
-from lantern.lib.magic_distribution.sharepoint.client import MagicResourceDistributionClient
-from lantern.lib.magic_distribution.sharepoint.models.artefact import ArtefactSharePointFile
+from lantern.lib.magic_distribution.sharepoint.client import MagicResourceDistributionClient, SharePointClient
+from lantern.lib.magic_distribution.sharepoint.models.artefact import (
+    ArtefactMAGICResourceDistributionFile,
+    ArtefactSharePointFile,
+)
 from lantern.lib.magic_distribution.sharepoint.models.types import ArtefactMetadata
 from lantern.lib.metadata_library.models.record.elements.common import Date, Dates, Identifiers
 from lantern.lib.metadata_library.models.record.enums import HierarchyLevelCode
@@ -1294,6 +1297,26 @@ def fx_lib_artefact_file(tmp_path: Path) -> ArtefactLocalFile:
 
 
 @pytest.fixture()
+def fx_lib_sharepoint_client(mocker: MockerFixture, fx_logger: logging.Logger) -> SharePointClient:
+    """
+    MAGIC Resource Distribution service SharePoint client, with fake credentials.
+
+    Mocks getting MS Graph access token.
+    """
+    client = SharePointClient(
+        logger=fx_logger,
+        tenant_id="x",
+        app_client_id="x",
+        app_client_secret="x",  # noqa: S106
+        site_id="x",
+        library_name="x",
+    )
+    mocker.patch.object(type(client), "_graph_token", new_callable=PropertyMock, return_value="x")
+    mocker.patch.object(type(client), "_drive_id", new_callable=PropertyMock, return_value="x")
+    return client
+
+
+@pytest.fixture()
 def fx_lib_artefact_sharepoint() -> ArtefactSharePointFile:
     """Remote, non-existent, SharePoint hosted file."""
     return ArtefactSharePointFile(
@@ -1305,9 +1328,8 @@ def fx_lib_artefact_sharepoint() -> ArtefactSharePointFile:
             "webUrl": "x",
             "@microsoft.graph.downloadUrl": "x",
         },
-        list_metadata=ArtefactMetadata(
-            resource_id="x", artefact_id="x", artefact_fmt="CSV", artefact_sha256="x", unrestricted=False
-        ),
+        resource_id="x",
+        artefact_id="x",
     )
 
 
@@ -1326,9 +1348,31 @@ def fx_lib_magic_dist_client(mocker: MockerFixture, fx_logger: logging.Logger) -
         site_id="x",
         library_name="x",
     )
-    mocker.patch.object(type(client), "_graph_token", new_callable=PropertyMock, return_value="x")
-    mocker.patch.object(type(client), "_drive_id", new_callable=PropertyMock, return_value="x")
+    mocker.patch.object(SharePointClient, "_graph_token", new_callable=PropertyMock, return_value="x")
+    mocker.patch.object(SharePointClient, "_drive_id", new_callable=PropertyMock, return_value="x")
     return client
+
+
+@pytest.fixture()
+def fx_lib_artefact_magic_metadata(fx_lib_artefact_sharepoint: ArtefactSharePointFile) -> ArtefactMetadata:
+    """Artefact metadata for a MAGIC Resource Distribution service SharePoint hosted file."""
+    return ArtefactMetadata(
+        resource_id=fx_lib_artefact_sharepoint.resource_id,
+        artefact_id=fx_lib_artefact_sharepoint.artefact_id,
+        artefact_fmt="CSV",
+        artefact_sha256="x",
+        unrestricted=False,
+    )
+
+
+@pytest.fixture()
+def fx_lib_artefact_magic_resource(
+    fx_lib_artefact_sharepoint: ArtefactSharePointFile, fx_lib_artefact_magic_metadata: ArtefactMetadata
+) -> ArtefactMAGICResourceDistributionFile:
+    """Remote, non-existent, MAGIC Resource Distribution service SharePoint hosted file."""
+    return ArtefactMAGICResourceDistributionFile(
+        drive_item=fx_lib_artefact_sharepoint._drive_item, list_metadata=fx_lib_artefact_magic_metadata
+    )
 
 
 @pytest.fixture()

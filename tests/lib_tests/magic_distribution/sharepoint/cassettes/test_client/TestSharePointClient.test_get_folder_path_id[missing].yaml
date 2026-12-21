@@ -5,7 +5,7 @@ interactions:
       Accept:
       - application/json
       Accept-Encoding:
-      - gzip, deflate, zstd
+      - gzip, deflate
       Connection:
       - keep-alive
       User-Agent:
@@ -14,7 +14,7 @@ interactions:
     uri: https://graph.microsoft.com/v1.0/drives/x/root:/x
   response:
     body:
-      string: '{"@odata.context":"https://graph.microsoft.com/v1.0/$metadata#drives(''x'')/root/children/$entity","id":"x","name":"x"}'
+      string: '{"error":{"code":"itemNotFound","message":"The resource could not be found."}}'
     headers:
       Cache-Control:
       - no-store, no-cache
@@ -23,15 +23,15 @@ interactions:
       Content-Type:
       - application/json; odata.metadata=minimal; odata.streaming=true; IEEE754Compatible=false;
         charset=utf-8
-      SPLogId:
-      - fdcd38a2-209b-2001-e64c-25a72ca551d3
       Strict-Transport-Security:
       - max-age=31536000
       Transfer-Encoding:
       - chunked
       Vary:
       - Accept-Encoding
+      x-ms-ags-diagnostic:
+      - '{"ServerInfo":{"DataCenter":"UK South","Slice":"E","Ring":"5","ScaleUnit":"009","RoleInstance":"LN2PEPF0001FA5B"}}'
     status:
-      code: 200
-      message: OK
+      code: 404
+      message: Not Found
 version: 1

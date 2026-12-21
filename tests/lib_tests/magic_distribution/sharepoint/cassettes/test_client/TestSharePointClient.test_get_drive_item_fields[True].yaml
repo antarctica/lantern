@@ -14,10 +14,7 @@ interactions:
     uri: https://graph.microsoft.com/v1.0/drives/x/items/x/listItem/fields
   response:
     body:
-      string: '{
-        "@odata.context":"https://graph.microsoft.com/v1.0/$metadata#drives(''x'')/items(''x'')/listItem/fields/$entity",
-        "resource_id":"x", "unrestricted":false, "id":"x"
-        }'
+      string: '{"@odata.context":"https://graph.microsoft.com/v1.0/$metadata#drives(''x'')/items(''x'')/listItem/fields/$entity","x":"x"}'
     headers:
       Cache-Control:
       - no-cache

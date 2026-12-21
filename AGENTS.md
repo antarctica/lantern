@@ -2,6 +2,13 @@
 
 Guidance for AI coding agents working in this repository. See `/docs` for full human documentation (linked below).
 
+## Agent specifics
+
+When refactoring, leave existing documentation blocks and docstrings intact. Append any suggested revisions to the
+existing block, clearly marked for human review, rather than rewriting the original text.
+
+**Treat `/docs` as read-only**, except for targeted updates to `docs/config.md` that document configuration changes.
+
 ## Big picture
 
 Lantern (`src/lantern`) is the BAS Data Catalogue: a static site generator over Records (ISO 19115 / MAGIC
@@ -45,13 +52,16 @@ since each touches multiple files that must stay in sync:
 
 ## Conventions (from docs/dev.md)
 
+- Avoid adding branches or recovery logic for unlikely edge cases unless a requirement or a meaningful risk
+  justifies the extra code and test coverage. Let unexpected failures surface through normal error handling.
 - Target Python 3.12 (`.python-version`, `requires-python` in `pyproject.toml`); avoid syntax introduced in later
   versions. Use `from __future__ import annotations` and `if TYPE_CHECKING` for type-only imports where appropriate.
 - Deployable code belongs under `lantern`; development scripts belong under `tasks/`.
 - Use `Path.resolve()` when logging/displaying paths; log via `logger = logging.getLogger('lantern')`.
 - Ruff enforces `ban-relative-imports = "all"` — always use absolute imports (`from lantern.foo import Bar`).
-- 100% test coverage is required (`fail_under = 100` in `[tool.coverage.report]`); use `# pragma: no cover` /
-  `# pragma: no branch` for justified exceptions, and `@pytest.mark.cov()` for coverage-only tests.
+- 100% test coverage is required for `src/` (`fail_under = 100` in `[tool.coverage.report]`); use
+  `# pragma: no cover` / `# pragma: no branch` for justified exceptions, and `@pytest.mark.cov()` for
+  coverage-only tests.
 - `ruff check` (lint+bandit) and `ty` (type checking) are the code checks; `pymarkdown` lints docs.
 - The Jinja environment (`lantern.utils.get_jinja_env()`) is `lru_cache`d — do not construct a new `Environment` per
   Output/record, this previously caused an 80%+ slowdown by recompiling all templates on every access.
@@ -75,6 +85,8 @@ uv run task serve            # serve a built static site locally (HTTPS via trus
 ```
 
 - Agents MUST run lint and type checks for code they change and correct any reported issues.
+- TODO comments are temporary and must not be committed. Never add `# noqa: TD003` or otherwise suppress `TD003`
+  for a TODO; leave the lint error visible so the TODO is resolved before committing.
 - Agents MUST NOT run formatters (e.g. `ruff format` or `uv run task format`), check formatting, or make manual
   formatting-only changes. Formatting is handled by a human after the agent finishes, before committing.
 - Run a single test: `uv run pytest tests/path/to/test_module.py::Class.method`.

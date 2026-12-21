@@ -1,39 +1,6 @@
 interactions:
 - request:
-    body: null
-    headers:
-      Accept:
-      - application/json
-      Accept-Encoding:
-      - gzip, deflate, zstd
-      Connection:
-      - keep-alive
-      User-Agent:
-      - python-requests/2.34.2
-    method: GET
-    uri: https://graph.microsoft.com/v1.0/drives/x/root:/x/file.csv
-  response:
-    body:
-      string: '{"error":{"code":"itemNotFound","message":"The resource could not be found."}}'
-    headers:
-      Cache-Control:
-      - no-store, no-cache
-      Content-Encoding:
-      - gzip
-      Content-Type:
-      - application/json; odata.metadata=minimal; odata.streaming=true; IEEE754Compatible=false;
-        charset=utf-8
-      Strict-Transport-Security:
-      - max-age=31536000
-      Transfer-Encoding:
-      - chunked
-      Vary:
-      - Accept-Encoding
-    status:
-      code: 404
-      message: Not Found
-- request:
-    body: "x,y\r\n10,19\r\n20,29\r\n30,39\r\n40,49\r\n50,59\r\n60,69\r\n70,79\r\n80,89\r\n90,99\r\n"
+    body: '{"x": "x"}'
     headers:
       Accept:
       - application/json
@@ -42,17 +9,19 @@ interactions:
       Connection:
       - keep-alive
       Content-Length:
-      - '68'
+      - '156'
+      Content-Type:
+      - application/json
       User-Agent:
       - python-requests/2.34.2
-    method: PUT
-    uri: https://graph.microsoft.com/v1.0/drives/x/root:/x/file.csv:/content
+    method: PATCH
+    uri: https://graph.microsoft.com/v1.0/drives/x/items/x/listItem/fields
   response:
     body:
-      string: '{"@odata.context":"https://graph.microsoft.com/v1.0/$metadata#drives(''x'')/root/$entity","id":"x","file":{"hashes":{"quickXorHash":"invalid"}},"name":"file.csv"}'
+      string: '{"@odata.context":"https://graph.microsoft.com/v1.0/$metadata#drives(''x'')/items(''x'')/listItem/fields/$entity","x":"x"}'
     headers:
       Cache-Control:
-      - no-store, no-cache
+      - no-cache
       Content-Encoding:
       - gzip
       Content-Type:
@@ -66,6 +35,41 @@ interactions:
       Vary:
       - Accept-Encoding
     status:
-      code: 201
-      message: Created
+      code: 200
+      message: OK
+# check
+- request:
+    body: null
+    headers:
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
+    method: GET
+    uri: https://graph.microsoft.com/v1.0/drives/x/items/x/listItem/fields
+  response:
+    body:
+      string: '{"@odata.context":"https://graph.microsoft.com/v1.0/$metadata#drives(''x'')/items(''x'')/listItem/fields/$entity","x":"x"}'
+    headers:
+      Cache-Control:
+      - no-cache
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json;odata.metadata=minimal;odata.streaming=true;IEEE754Compatible=false;charset=utf-8
+      OData-Version:
+      - '4.0'
+      Strict-Transport-Security:
+      - max-age=31536000
+      Transfer-Encoding:
+      - chunked
+      Vary:
+      - Accept-Encoding
+    status:
+      code: 200
+      message: OK
 version: 1

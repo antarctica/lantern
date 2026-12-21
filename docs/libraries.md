@@ -266,34 +266,41 @@ Includes [Artefact](#artefacts), models and clients for managing file artefacts 
 
 `lantern.lib.magic_distribution.sharepoint`
 
-Includes metadata data structures, [Artefact](#sharepoint-file-artefacts) and a Microsoft Graph
-[Client](#sharepoint-client) for managing file artefacts within Microsoft SharePoint Online.
-
-> [!NOTE]
-> This package is specific to the SharePoint implementation of the
-> [MAGIC Resource Distribution Service 🛡️](https://gitlab.data.bas.ac.uk/MAGIC/resource-distribution).
+Includes metadata data structures, [Artefact](#sharepoint-file-artefacts) and a low-level Microsoft Graph
+[Client](#sharepoint-client) for managing files and file artefacts within Microsoft SharePoint Online.
 
 #### SharePoint client
 
-`lantern.lib.magic_distribution.sharepoint.client.MagicResourceDistributionClient`
+`lantern.lib.magic_distribution.sharepoint.client.SharePointClient`
 
-Used to deposit [File Artefacts](#file-artefacts) and lookup/download hosted
-[SharePoint File Artefacts](#sharepoint-file-artefacts) in a SharePoint Online site document library using the
-Microsoft Graph API.
+Used to deposit [File Artefacts](#file-artefacts) and lookup/download hosted files in a SharePoint Online site
+document library using the Microsoft Graph API.
 
 > [!NOTE]
 > This client requires an Entra app registration with permissions to either read, or manage files within the relevant
 > SharePoint site (depending on whether file deposit is needed).
 
+This client is primarily intended for use as a superclass, providing low-level methods to abstract Microsoft Graph API
+implementation details. It offers a very limited public interface to support subclasses rather than for any direct use.
+
 #### SharePoint client limitations
 
-In addition to [Limitations 🛡️](https://gitlab.data.bas.ac.uk/MAGIC/resource-distribution#limitations) from the
-underlying MAGIC Resource Distribution service, known limitations include:
+Known limitations include:
 
 - permissions on existing files cannot be updated
+- partial [Artefacts](#sharepoint-artefact-metadata) support
 
 > [!TIP]
 > Where needed, permissions on existing files can be updated by (manually) removing files then re-depositing them.
+
+#### SharePoint artefact metadata
+
+[SharePoint Client](#sharepoint-client) support for [Artefact](#artefacts) is limited as SharePoint does not natively
+support [Artefact Metadata](#artefact-metadata), and so cannot create [Artefact](#artefacts) from system maintained
+metadata.
+
+Some client methods, using artefacts created elsewhere, are available but otherwise this client is limited to returning
+file content and metadata separately as per the Microsoft Graph API.
 
 #### SharePoint file artefacts
 
@@ -302,9 +309,8 @@ underlying MAGIC Resource Distribution service, known limitations include:
 [File Artefacts](#file-artefacts) representing a remote file hosted in a SharePoint document library, accessed via the
 Microsoft Graph as a [Drive Item](https://learn.microsoft.com/en-us/graph/api/resources/driveitem).
 
-Uses [Metadata](#sharepoint-file-metadata), including an [Artefact Format](#artefact-formats), from associated
-SharePoint list values accessed via the Microsoft Graph as a
-[Field Value Set](https://learn.microsoft.com/en-us/graph/api/resources/fieldvalueset).
+Uses metadata provided by SharePoint for file properties, including an [Artefact Format](#artefact-formats) but NOT all
+required [Artefact Metadata](#sharepoint-artefact-metadata), which MUST be provided separately.
 
 <!-- pyml disable md028 -->
 > [!Note]
@@ -312,9 +318,45 @@ SharePoint list values accessed via the Microsoft Graph as a
 
 > [!WARNING]
 > This URL MAY NOT resolve to a raw file. CSV and PDF files MAY open in an online viewer instead for example.
+
+> [!WARNING]
+> Artefact formats are determined by file extension only without [Strict Checking](#strict-artefact-format-checking).
 <!-- pyml enable md028 -->
 
-#### SharePoint file metadata
+### MAGIC Resource Distribution
+
+A specialist [Client](#resource-distribution-client) and [Artefact](#resource-distribution-file-artefacts) type for
+files within the [MAGIC Resource Distribution Service 🛡️](https://gitlab.data.bas.ac.uk/MAGIC/resource-distribution),
+hosted in [SharePoint Online](#sharepoint).
+
+#### Resource distribution client
+
+`lantern.lib.magic_distribution.sharepoint.client.MagicResourceDistributionClient`
+
+Extension to the base [SharePoint Client](#sharepoint-client) with public methods and types specific to resource
+distribution [Metadata](#resource-distribution-metadata).
+
+#### Resource distribution client limitations
+
+See limitations from:
+
+- the underlying [Resource Distribution Service](https://gitlab.data.bas.ac.uk/MAGIC/resource-distribution#limitations)
+- the base [SharePoint Client](#sharepoint-client-limitations)
+
+#### Resource distribution file artefacts
+
+`lantern.lib.magic_distribution.sharepoint.models.artefact.ArtefactMAGICResourceDistributionFile`
+
+[SharePoint File Artefacts](#sharepoint-file-artefacts) representing a remote file hosted in the SharePoint site for
+the Resource Distribution.
+
+Uses a combination of system and user defined [Metadata](#resource-distribution-metadata), including an
+[Artefact Format](#artefact-formats) using SharePoint list values.
+
+> [!NOTE]
+> Resource Distribution artefact formats are determined with [Strict Checking](#strict-artefact-format-checking).
+
+#### Resource distribution metadata
 
 In addition to required [Artefact Metadata](#artefact-metadata), SharePoint file artefacts include properties for:
 

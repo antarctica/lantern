@@ -1,6 +1,6 @@
 interactions:
 - request:
-    body: '{"resource_id": "x", "artefact_id": "x", "artefact_fmt": "CSV", "artefact_sha256": "x", "unrestricted": false}'
+    body: null
     headers:
       Accept:
       - application/json
@@ -8,17 +8,13 @@ interactions:
       - gzip, deflate, zstd
       Connection:
       - keep-alive
-      Content-Length:
-      - '121'
-      Content-Type:
-      - application/json
       User-Agent:
       - python-requests/2.34.2
-    method: PATCH
+    method: GET
     uri: https://graph.microsoft.com/v1.0/drives/x/items/x/listItem/fields
   response:
     body:
-      string: '{"error":{"code":"invalidRequest","message":"x"}}'
+      string: '{"@odata.context":"https://graph.microsoft.com/v1.0/$metadata#drives(''x'')/items(''x'')/listItem/fields/$entity"}'
     headers:
       Cache-Control:
       - no-cache
@@ -26,6 +22,8 @@ interactions:
       - gzip
       Content-Type:
       - application/json;odata.metadata=minimal;odata.streaming=true;IEEE754Compatible=false;charset=utf-8
+      OData-Version:
+      - '4.0'
       Strict-Transport-Security:
       - max-age=31536000
       Transfer-Encoding:
@@ -33,6 +31,6 @@ interactions:
       Vary:
       - Accept-Encoding
     status:
-      code: 400
-      message: Bad Request
+      code: 200
+      message: OK
 version: 1

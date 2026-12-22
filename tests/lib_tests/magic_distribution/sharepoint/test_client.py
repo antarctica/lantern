@@ -508,9 +508,10 @@ class TestMagicResourceDistributionClient:
         _drive_item["file"]["hashes"]["quickXorHash"] = fx_lib_artefact_file.quickxor
         mocker.patch.object(SharePointClient, "_get_drive_item", side_effect=DriveItemNotFoundError)
         mocker.patch.object(fx_lib_magic_dist_client, "_get_metadata", return_value=fx_lib_artefact_magic_metadata)
+        mocker.patch.object(fx_lib_magic_dist_client, "_set_metadata", return_value=None)
         upload_file = mocker.patch.object(SharePointClient, "_upload_file", return_value=_drive_item)
 
-        result = fx_lib_magic_dist_client._upload_file_artefact(artefact=fx_lib_artefact_file)
+        result = fx_lib_magic_dist_client._upload_file_artefact(artefact=fx_lib_artefact_file, unrestricted=False)
         assert isinstance(result, ArtefactMAGICResourceDistributionFile)
         upload_file.assert_called_once()
 
@@ -528,10 +529,11 @@ class TestMagicResourceDistributionClient:
         _drive_item["file"]["hashes"]["quickXorHash"] = "invalid"
         mocker.patch.object(SharePointClient, "_get_drive_item", side_effect=DriveItemNotFoundError)
         mocker.patch.object(fx_lib_magic_dist_client, "_get_metadata", return_value=fx_lib_artefact_magic_metadata)
+        mocker.patch.object(fx_lib_magic_dist_client, "_set_metadata", return_value=None)
         upload_file = mocker.patch.object(SharePointClient, "_upload_file", return_value=_drive_item)
 
         with pytest.raises(ArtefactHashMismatchError):
-            fx_lib_magic_dist_client._upload_file_artefact(artefact=fx_lib_artefact_file)
+            fx_lib_magic_dist_client._upload_file_artefact(artefact=fx_lib_artefact_file, unrestricted=False)
         upload_file.assert_called_once()
 
     def test_upload_file_artefact_existing(
@@ -548,9 +550,10 @@ class TestMagicResourceDistributionClient:
         _drive_item["file"]["hashes"]["quickXorHash"] = fx_lib_artefact_file.quickxor
         mocker.patch.object(SharePointClient, "_get_drive_item", return_value=_drive_item)
         mocker.patch.object(fx_lib_magic_dist_client, "_get_metadata", return_value=fx_lib_artefact_magic_metadata)
+        mocker.patch.object(fx_lib_magic_dist_client, "_set_metadata", return_value=None)
         upload_file = mocker.patch.object(SharePointClient, "_upload_file", return_value=None)
 
-        result = fx_lib_magic_dist_client._upload_file_artefact(artefact=fx_lib_artefact_file)
+        result = fx_lib_magic_dist_client._upload_file_artefact(artefact=fx_lib_artefact_file, unrestricted=False)
         assert isinstance(result, ArtefactMAGICResourceDistributionFile)
         upload_file.assert_not_called()
 
@@ -571,11 +574,39 @@ class TestMagicResourceDistributionClient:
 
         mocker.patch.object(SharePointClient, "_get_drive_item", return_value=_drive_item_check)
         mocker.patch.object(fx_lib_magic_dist_client, "_get_metadata", return_value=fx_lib_artefact_magic_metadata)
+        mocker.patch.object(fx_lib_magic_dist_client, "_set_metadata", return_value=None)
         upload_file = mocker.patch.object(SharePointClient, "_upload_file", return_value=_drive_item_upload)
 
-        result = fx_lib_magic_dist_client._upload_file_artefact(artefact=fx_lib_artefact_file)
+        result = fx_lib_magic_dist_client._upload_file_artefact(artefact=fx_lib_artefact_file, unrestricted=False)
         assert isinstance(result, ArtefactMAGICResourceDistributionFile)
         upload_file.assert_called_once()
+
+    @pytest.mark.cov()
+    def test_upload_file_artefact_conflict(
+        self,
+        mocker: MockerFixture,
+        fx_lib_artefact_file: ArtefactLocalFile,
+        fx_lib_artefact_sharepoint: ArtefactSharePointFile,
+        fx_lib_magic_dist_client: MagicResourceDistributionClient,
+    ):
+        """Cannot upload the same file contents under a different name."""
+        _drive_item_check = deepcopy(fx_lib_artefact_sharepoint._drive_item)
+        _drive_item_check["file"]["hashes"]["quickXorHash"] = "different"
+        _drive_item_upload = deepcopy(fx_lib_artefact_sharepoint._drive_item)
+        _drive_item_upload["file"]["hashes"]["quickXorHash"] = fx_lib_artefact_file.quickxor
+
+        mocker.patch.object(SharePointClient, "_get_drive_item", return_value=_drive_item_check)
+        mocker.patch.object(SharePointClient, "_upload_file", return_value=_drive_item_upload)
+        mocker.patch.object(
+            fx_lib_magic_dist_client,
+            "_set_metadata",
+            side_effect=DuplicateArtefactError(artefact_id=fx_lib_artefact_file.artefact_id),
+        )
+        delete_file = mocker.patch.object(SharePointClient, "_delete_drive_item", return_value=None)
+
+        with pytest.raises(DuplicateArtefactError):
+            fx_lib_magic_dist_client._upload_file_artefact(artefact=fx_lib_artefact_file, unrestricted=False)
+        delete_file.assert_called_once()
 
     @pytest.mark.parametrize("groups", [set(), {"x"}])
     @pytest.mark.parametrize("unrestricted", [False, True])
@@ -588,7 +619,7 @@ class TestMagicResourceDistributionClient:
         groups: set[str],
         unrestricted: bool,
     ):
-        """Can deposit a file to SharePoint with correct permissions and metadata."""
+        """Can deposit a file to SharePoint with correct permissions."""
         mocker.patch.object(fx_lib_magic_dist_client, "_create_resource_folder", return_value=None)
         mocker.patch.object(
             fx_lib_magic_dist_client, "_upload_file_artefact", return_value=fx_lib_artefact_magic_resource
@@ -606,32 +637,6 @@ class TestMagicResourceDistributionClient:
             artefact=fx_lib_artefact_file, access_groups=groups, unrestricted=unrestricted
         )
         assert isinstance(result, ArtefactSharePointFile)
-
-    @pytest.mark.cov()
-    def test_deposit_artefact_conflict(
-        self,
-        mocker: MockerFixture,
-        fx_lib_artefact_file: ArtefactLocalFile,
-        fx_lib_artefact_magic_resource: ArtefactMAGICResourceDistributionFile,
-        fx_lib_magic_dist_client: MagicResourceDistributionClient,
-    ):
-        """Cannot deposit the same file under a different name."""
-        mocker.patch.object(fx_lib_magic_dist_client, "_create_resource_folder", return_value=None)
-        mocker.patch.object(
-            fx_lib_magic_dist_client, "_upload_file_artefact", return_value=fx_lib_artefact_magic_resource
-        )
-        mocker.patch.object(
-            fx_lib_magic_dist_client,
-            "_set_metadata",
-            side_effect=DuplicateArtefactError(artefact_id=fx_lib_artefact_file.artefact_id),
-        )
-        delete_file = mocker.patch.object(SharePointClient, "_delete_drive_item", return_value=None)
-
-        with pytest.raises(DuplicateArtefactError):
-            fx_lib_magic_dist_client.deposit_artefact(
-                artefact=fx_lib_artefact_file, access_groups=set(), unrestricted=True
-            )
-        delete_file.assert_called_once()
 
     @pytest.mark.cov()
     def test_lookup_artefact(

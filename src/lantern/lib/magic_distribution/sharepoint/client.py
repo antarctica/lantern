@@ -623,9 +623,11 @@ class MagicResourceDistributionClient(SharePointClient):
             drive_item=drive_item, list_metadata=metadata, proxy_base=self._proxy_base
         )
 
-    def _upload_file_artefact(self, artefact: ArtefactFile) -> ArtefactMAGICResourceDistributionFile:
+    def _upload_file_artefact(
+        self, artefact: ArtefactFile, unrestricted: bool
+    ) -> ArtefactMAGICResourceDistributionFile:
         """
-        Upload a file artefact to an existing resource folder.
+        Upload a file artefact to an existing resource folder, with required metadata.
 
         Will error where the resource directory does not exist. Call `_create_resource_folder()` first or ideally
         `deosit_artefact()` for an e2e upload.
@@ -647,6 +649,20 @@ class MagicResourceDistributionClient(SharePointClient):
         if drive_item["file"]["hashes"]["quickXorHash"] != artefact.quickxor:
             raise ArtefactHashMismatchError() from None
 
+        # Set metadata
+        item_id = drive_item["id"]
+        try:
+            self._set_metadata(
+                item_id=item_id,
+                metadata={**artefact.deposit_metadata, "unrestricted": unrestricted},  # type: ignore[bad-argument-type]
+            )
+        except DuplicateArtefactError as e:
+            # Rollback upload for a file with the same content (and therefore hash and therefore artefact ID) as an
+            # existing file (i.e. same content different names), as this will fail the unique artefact ID constraint.
+            self._logger.exception("Cannot set duplicate artefact ID metadata, rolling back upload", exc_info=e)
+            self._delete_drive_item(item_id)
+            raise
+
         return self._create_mrd_artefact(drive_item)
 
     def deposit_artefact(
@@ -662,23 +678,7 @@ class MagicResourceDistributionClient(SharePointClient):
             resource_id=artefact.resource_id, access_groups=access_groups, unrestricted=unrestricted
         )
 
-        artefact = self._upload_file_artefact(artefact=artefact)
-
-        # Set metadata
-        item_id = artefact.drive_item_id
-        try:
-            self._set_metadata(
-                item_id=item_id,
-                metadata={**artefact.deposit_metadata, "unrestricted": unrestricted},  # type: ignore[bad-argument-type]
-            )
-        except DuplicateArtefactError as e:
-            # Rollback upload for a file with the same content (and therefore hash and therefore artefact ID) as an
-            # existing file (i.e. same content different names), as this will fail the unique artefact ID constraint.
-            self._logger.exception("Cannot set duplicate artefact ID metadata, rolling back upload", exc_info=e)
-            self._delete_drive_item(item_id)
-            raise
-
-        return artefact
+        return self._upload_file_artefact(artefact=artefact, unrestricted=unrestricted)
 
     def lookup_artefact(self, url: str) -> ArtefactSharePointFile:
         """Get an artefact based on a direct (non-proxied) URL."""

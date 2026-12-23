@@ -512,7 +512,8 @@ class TestMagicResourceDistributionClient:
         upload_file = mocker.patch.object(SharePointClient, "_upload_file", return_value=_drive_item)
 
         result = fx_lib_magic_dist_client._upload_file_artefact(artefact=fx_lib_artefact_file, unrestricted=False)
-        assert isinstance(result, ArtefactMAGICResourceDistributionFile)
+        assert isinstance(result[0], ArtefactMAGICResourceDistributionFile)
+        assert result[1] is True
         upload_file.assert_called_once()
 
     def test_upload_file_artefact_new_hash_miss(
@@ -554,7 +555,8 @@ class TestMagicResourceDistributionClient:
         upload_file = mocker.patch.object(SharePointClient, "_upload_file", return_value=None)
 
         result = fx_lib_magic_dist_client._upload_file_artefact(artefact=fx_lib_artefact_file, unrestricted=False)
-        assert isinstance(result, ArtefactMAGICResourceDistributionFile)
+        assert isinstance(result[0], ArtefactMAGICResourceDistributionFile)
+        assert result[1] is False
         upload_file.assert_not_called()
 
     def test_upload_file_artefact_existing_hash_miss(
@@ -578,7 +580,8 @@ class TestMagicResourceDistributionClient:
         upload_file = mocker.patch.object(SharePointClient, "_upload_file", return_value=_drive_item_upload)
 
         result = fx_lib_magic_dist_client._upload_file_artefact(artefact=fx_lib_artefact_file, unrestricted=False)
-        assert isinstance(result, ArtefactMAGICResourceDistributionFile)
+        assert isinstance(result[0], ArtefactMAGICResourceDistributionFile)
+        assert result[1] is True
         upload_file.assert_called_once()
 
     @pytest.mark.cov()
@@ -620,9 +623,12 @@ class TestMagicResourceDistributionClient:
         unrestricted: bool,
     ):
         """Can deposit a file to SharePoint with correct permissions."""
+        _new_upload = True
         mocker.patch.object(fx_lib_magic_dist_client, "_create_resource_folder", return_value=None)
         mocker.patch.object(
-            fx_lib_magic_dist_client, "_upload_file_artefact", return_value=fx_lib_artefact_magic_resource
+            fx_lib_magic_dist_client,
+            "_upload_file_artefact",
+            return_value=[fx_lib_artefact_magic_resource, _new_upload],
         )
         mocker.patch.object(fx_lib_magic_dist_client, "_set_metadata", return_value=None)
 
@@ -636,7 +642,8 @@ class TestMagicResourceDistributionClient:
         result = fx_lib_magic_dist_client.deposit_artefact(
             artefact=fx_lib_artefact_file, access_groups=groups, unrestricted=unrestricted
         )
-        assert isinstance(result, ArtefactSharePointFile)
+        assert isinstance(result[0], ArtefactMAGICResourceDistributionFile)
+        assert result[1] == _new_upload
 
     @pytest.mark.cov()
     def test_lookup_artefact(

@@ -39,6 +39,7 @@ Wherever possible, a reference to an issue in the project issue tracker should b
 * Additional context included in non-interactive publishing webhook payloads (base URL, environment, optional logs URL)
 * MAGIC distribution SharePoint client can create folders at any depth rather than only at the document library root
 * MAGIC distribution SharePoint client can upload files directly without needing an Artefact wrapper
+* Non-interactive publishing workflow entrypoint returns an `Outputs` dataclass for use with logging systems
 
 ### Fixed
 

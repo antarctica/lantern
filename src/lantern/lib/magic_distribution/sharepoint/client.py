@@ -625,12 +625,14 @@ class MagicResourceDistributionClient(SharePointClient):
 
     def _upload_file_artefact(
         self, artefact: ArtefactFile, unrestricted: bool
-    ) -> ArtefactMAGICResourceDistributionFile:
+    ) -> tuple[ArtefactMAGICResourceDistributionFile, bool]:
         """
         Upload a file artefact to an existing resource folder, with required metadata.
 
         Will error where the resource directory does not exist. Call `_create_resource_folder()` first or ideally
         `deosit_artefact()` for an e2e upload.
+
+        Returns a remote Artefact, and whether it was newly created.
         """
         self._logger.info("Ensuring file '%s' is uploaded", artefact.name)
         drive_path = PurePath(f"{artefact.resource_id}/{artefact.name}")
@@ -640,7 +642,7 @@ class MagicResourceDistributionClient(SharePointClient):
             existing_item = self._get_drive_item(item_path=drive_path)
             if existing_item and existing_item["file"]["hashes"]["quickXorHash"] == artefact.quickxor:
                 self._logger.info("Artefact with matching hash already exists, skipping")
-                return self._create_mrd_artefact(existing_item)
+                return self._create_mrd_artefact(existing_item), False
 
         with BytesIO(artefact.data) as source:
             drive_item = self._upload_file(source=source, size=artefact.size_bytes, path=drive_path)
@@ -663,12 +665,18 @@ class MagicResourceDistributionClient(SharePointClient):
             self._delete_drive_item(item_id)
             raise
 
-        return self._create_mrd_artefact(drive_item)
+        return self._create_mrd_artefact(drive_item), True
 
     def deposit_artefact(
         self, artefact: ArtefactFile, access_groups: set[str], unrestricted: bool
-    ) -> ArtefactMAGICResourceDistributionFile:
-        """Upload a file artefact within a resource folder."""
+    ) -> tuple[ArtefactMAGICResourceDistributionFile, bool]:
+        """
+        Upload a file Artefact within a resource folder.
+
+        Previously uploaded Artefacts that have not changed are skipped.
+
+        Returns the uploaded Artefact, and whether it was newly created.
+        """
         self._logger.info("Depositing artefact '%s'", artefact.artefact_id)
         if not unrestricted and not access_groups:
             msg = "Access groups may not be empty unless unrestricted (to avoid artefacts with no permissions)."

@@ -39,10 +39,64 @@ class Args:
     commit_message: str
     author_name: str
     author_email: str
-    # other
+    # optional
     webhook: str | None = None
     logs_url: str | None = None
     use_cache: bool = True
+
+
+@dataclass
+class Outputs:
+    """
+    Script outputs.
+
+    Incorporates `Args` with additional context as a flattened/combined structure.
+    """
+
+    # context
+    env: SiteEnvironment
+    path: Path
+    base_url: str
+    # merge request
+    changeset_base: str  # branch
+    changeset_url: str
+    changeset_title: str
+    changeset_message: str
+    # commit within changeset
+    commit_id: str
+    commit_title: str
+    commit_message: str
+    commit_author_name: str
+    commit_author_email: str
+    commit_new_record_identifiers: list[str]
+    commit_updated_record_identifiers: list[str]
+    # optional
+    webhook: str | None = None
+    logs_url: str | None = None
+
+    @classmethod
+    def from_args_and_commit(
+        cls, args: Args, commit: GitUpsertResults | None, base_url: str, changeset_url: str | None
+    ) -> "Outputs":
+        """Create Outputs from Args and GitUpsertResults."""
+        return cls(
+            env=args.env,
+            path=args.path,
+            base_url=base_url,
+            changeset_base=args.changeset_base,
+            changeset_url=changeset_url or "N/A",
+            changeset_title=args.changeset_title,
+            changeset_message=args.changeset_message,
+            commit_id=commit.commit or "N/A" if commit else "N/A",
+            commit_title=args.commit_title,
+            commit_message=args.commit_message,
+            commit_author_name=args.author_name,
+            commit_author_email=args.author_email,
+            commit_new_record_identifiers=commit.new_identifiers if commit else [],
+            commit_updated_record_identifiers=commit.updated_identifiers if commit else [],
+            webhook=args.webhook,
+            logs_url=args.logs_url,
+        )
 
 
 def _parse_records(logger: logging.Logger, search_path: Path) -> dict[Path, Record]:
@@ -211,7 +265,7 @@ def _webhook(
     resp.raise_for_status()
 
 
-def _run(logger: logging.Logger, config: Config, args: Args) -> None:
+def _run(logger: logging.Logger, config: Config, args: Args) -> Outputs:
     """Execute workflow."""
     s3 = S3Client(
         "s3",
@@ -220,11 +274,12 @@ def _run(logger: logging.Logger, config: Config, args: Args) -> None:
         region_name="eu-west-1",
     )
     catalogue = BasCatalogue(logger=logger, config=config, s3=s3)
+    base_url = config.BASE_URL_TESTING if args.env == "testing" else config.BASE_URL_LIVE
 
     records = _reduce_records(logger=logger, cat=catalogue, args=args)
     if not records:
         logger.info("No new or updated records to commit, exiting.")
-        return
+        return Outputs.from_args_and_commit(args=args, commit=None, base_url=base_url, changeset_url=None)
 
     mr_url = _ensure_changeset(logger=logger, cat=catalogue, args=args)
     commit = _commit_records(logger=logger, config=config, cat=catalogue, records=records, args=args)
@@ -232,9 +287,8 @@ def _run(logger: logging.Logger, config: Config, args: Args) -> None:
     identifiers = set(commit.new_identifiers + commit.updated_identifiers)
     if not identifiers:
         logger.info("No records committed, exiting.")
-        return
+        return Outputs.from_args_and_commit(args=args, commit=commit, base_url=base_url, changeset_url=mr_url)
 
-    base_url = config.BASE_URL_TESTING if args.env == "testing" else config.BASE_URL_LIVE
     _publish_records(logger=logger, catalogue=catalogue, args=args, base_url=base_url, identifiers=identifiers)
 
     if args.webhook:
@@ -248,6 +302,8 @@ def _run(logger: logging.Logger, config: Config, args: Args) -> None:
             base_url=base_url,
             logs_url=args.logs_url,
         )
+
+    return Outputs.from_args_and_commit(args=args, commit=commit, base_url=base_url, changeset_url=mr_url)
 
 
 def parse_args() -> Args:  # pragma: no cover
@@ -293,7 +349,7 @@ def parse_args() -> Args:  # pragma: no cover
     return Args(**vars(args_ns))
 
 
-def entrypoint(args: Args) -> None:
+def entrypoint(args: Args) -> Outputs:
     """Entrypoint."""
     init_sentry()
     config = Config()
@@ -301,8 +357,9 @@ def entrypoint(args: Args) -> None:
     logger = logging.getLogger("lantern")
     logger.info("Initialising Lantern non-interactive publishing workflow.")
 
-    _run(logger=logger, config=config, args=args)
+    outputs = _run(logger=logger, config=config, args=args)
     print("Script exiting normally.")
+    return outputs
 
 
 if __name__ == "__main__":  # pragma: no cover

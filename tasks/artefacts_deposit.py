@@ -156,20 +156,24 @@ def _deposit_artefacts(
     artefacts: list[ArtefactLocalFile],
     access_groups: set[str],
     unrestricted: bool,
-) -> list[ArtefactSharePointFile]:
+) -> tuple[list[ArtefactSharePointFile], list[ArtefactSharePointFile]]:
     """Deposit selected artefacts."""
-    deposited = []
+    new = []
+    existing = []
     for artefact in artefacts:
         logger.info("Depositing %s ...", repr(artefact))
         try:
-            deposited.append(
-                deposit_client.deposit_artefact(
-                    artefact=artefact, access_groups=access_groups, unrestricted=unrestricted
-                )
+            deposited, is_new = deposit_client.deposit_artefact(
+                artefact=artefact, access_groups=access_groups, unrestricted=unrestricted
             )
         except DuplicateArtefactError:
             logger.warning("Artefact has already been uploaded under a different name, skipping.")
-    return deposited
+        else:
+            if is_new:
+                new.append(deposited)
+                continue
+            existing.append(deposited)
+    return new, existing
 
 
 def _update_record(logger: logging.Logger, record: Record, artefacts: list[ArtefactSharePointFile]) -> None:
@@ -227,7 +231,7 @@ def _run(
     artefacts = _get_artefacts(
         logger=logger,
         artefacts_path=artefacts_path,
-        resource_id=record.file_identifier,  # ty: ignore[invalid-argument-type]
+        resource_id=record.file_identifier,  # type: ignore[bad-argument-type]  # ty: ignore[invalid-argument-type]
     )
     if len(artefacts) == 0:
         logger.info("No supported artefacts, aborting.")
@@ -240,13 +244,14 @@ def _run(
         logger.warning("Depositing all supported artefacts due to noninteractive mode")
         selected = artefacts
 
-    deposited = _deposit_artefacts(
+    new_deposits, existing_deposits = _deposit_artefacts(
         logger=logger,
         deposit_client=deposit_client,
         artefacts=selected,
         access_groups=access_groups,
         unrestricted=unrestricted,
     )
+    deposited = new_deposits + existing_deposits
 
     _update_record(logger=logger, record=record, artefacts=deposited)
     dump_records(logger=logger, output_path=output_path, records=[record])

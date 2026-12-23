@@ -78,6 +78,15 @@ args = Args(
 entrypoint(args)
 ```
 
+> [!TIP]
+> `entrypoint` returns an `lantern.contrib.non_interactive_publishing_workflow.Outputs` dataclass with information
+> about the workflow run, intended for logging tools. Properties include:
+>
+> - arguments used (except `use_cache`)
+> - changeset URL
+> - commit information (including commit ID and new/updated record identifiers)
+> - base_url used for publishing
+
 ### Publishing script
 
 If you are using the BAS central workstations, and have access to

@@ -10,6 +10,9 @@ Module implementing the [Non-Interactive Publishing Workflow](/docs/usage.md#non
 
 Call this module directly to run the workflow with an argparse CLI to collect required arguments.
 
+Call the `entrypoint()` method to integrate catalogue publishing into wider workflows and automation
+([Example](/docs/supplemental/non-interactive-publishing.md#example)).
+
 Intended for creating publishing scripts managed by [Ansible](/docs/deployment.md#ansible-playbook), or for future
 direct integration within other applications that manage records.
 

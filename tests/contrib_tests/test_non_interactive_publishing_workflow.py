@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from dataclasses import asdict
 from http import HTTPStatus
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -16,6 +17,7 @@ from werkzeug import Response
 
 from lantern.contrib.non_interactive_publishing_workflow import (
     Args,
+    Outputs,
     _clean_input_records,
     _commit_records,
     _ensure_changeset,
@@ -41,6 +43,35 @@ if TYPE_CHECKING:
     from lantern.catalogues.bas import BasCatalogue
     from lantern.config import Config
     from lantern.models.record.record import Record
+
+
+class TestOutputs:
+    """Test non-interactive publishing workflow Outputs dataclass."""
+
+    @pytest.mark.parametrize("with_commit", [False, True])
+    @pytest.mark.parametrize("with_changeset", [False, True])
+    def test_from_inputs(self, tmp_path: Path, with_commit: bool, with_changeset: bool):
+        """Can create an Outputs instance from Args and other properties."""
+        args = Args(
+            env="testing",
+            path=tmp_path.joinpath("x"),
+            changeset_base="x",
+            changeset_title="x",
+            changeset_message="x",
+            commit_title="x",
+            commit_message="x",
+            author_name="x",
+            author_email="x",
+        )
+        commit = (
+            GitUpsertResults(branch="x", commit="x", new_identifiers=[], updated_identifiers=[])
+            if with_commit
+            else None
+        )
+        changeset_url = "x" if with_changeset else None
+
+        result = Outputs.from_args_and_commit(args=args, commit=commit, base_url="x", changeset_url=changeset_url)
+        assert isinstance(result, Outputs)
 
 
 class TestPublishingWorkflow:
@@ -291,25 +322,26 @@ class TestPublishingWorkflow:
         _route = "/webhook"
         httpserver.expect_request(_route).respond_with_response(Response(status=HTTPStatus.ACCEPTED))
 
+        expected_env = "live"
+        expected_commit = GitUpsertResults(
+            branch="x",
+            commit="x",
+            new_identifiers=["x"],
+            updated_identifiers=[],
+        )
         expected = {
-            "commit": {
-                "branch": "x",
-                "commit": "x",
-                "new_identifiers": ["x"],
-                "updated_identifiers": [],
-                "url": f"{fx_config.TEMPLATES_ITEM_VERSIONS_ENDPOINT}/-/commit/x",
-            },
+            "commit": {**asdict(expected_commit), "url": f"{fx_config.TEMPLATES_ITEM_VERSIONS_ENDPOINT}/-/commit/x"},
             "merge_request": {"url": f"{fx_config.TEMPLATES_ITEM_VERSIONS_ENDPOINT}/-/merge_requests/x"},
-            "context": {"environment": "live", "base_url": "https://example.com"},
+            "context": {"environment": expected_env, "base_url": "https://example.com"},
         }
         if with_logs:
             expected["context"]["logs_url"] = "https://example.com/logs"
 
         commit = GitUpsertResults(
-            branch=expected["commit"]["branch"],
-            commit=expected["commit"]["commit"],
-            new_identifiers=expected["commit"]["new_identifiers"],
-            updated_identifiers=expected["commit"]["updated_identifiers"],
+            branch=expected_commit.branch,
+            commit=expected_commit.commit,
+            new_identifiers=expected_commit.new_identifiers,
+            updated_identifiers=expected_commit.updated_identifiers,
         )
         _webhook(
             logger=fx_logger,
@@ -317,7 +349,7 @@ class TestPublishingWorkflow:
             commit=commit,
             mr_url=expected["merge_request"]["url"],
             wh_url=httpserver.url_for(_route),
-            env=expected["context"]["environment"],
+            env=expected_env,
             base_url=expected["context"]["base_url"],
             logs_url=expected["context"]["logs_url"] if with_logs else None,
         )
@@ -372,7 +404,8 @@ class TestPublishingWorkflow:
         publish_records = mocker.patch("lantern.contrib.non_interactive_publishing_workflow._publish_records")
         webhook = mocker.patch("lantern.contrib.non_interactive_publishing_workflow._webhook")
 
-        _run(logger=fx_logger, config=fx_config, args=args)
+        result = _run(logger=fx_logger, config=fx_config, args=args)
+        assert isinstance(result, Outputs)
 
         if state == "no-records":
             ensure_changeset.assert_not_called()
@@ -481,7 +514,7 @@ print(json.dumps(d))
         self, mocker: MockerFixture, fx_config: Config, tmp_path: Path, capsys: pytest.CaptureFixture[str]
     ):
         """Can initialise the workflow and invoke its runner."""
-        args = Args(
+        _args = Args(
             env="testing",
             path=tmp_path,
             changeset_base="test",
@@ -492,12 +525,14 @@ print(json.dumps(d))
             author_name="Connie Watson",
             author_email="conwat@bas.ac.uk",
         )
+        _outputs = Outputs.from_args_and_commit(args=_args, commit=None, base_url="x", changeset_url=None)
         mocker.patch("lantern.contrib.non_interactive_publishing_workflow.init_sentry")
         mocker.patch("lantern.contrib.non_interactive_publishing_workflow.Config", return_value=fx_config)
         mocker.patch("lantern.contrib.non_interactive_publishing_workflow.init_logging")
-        run = mocker.patch("lantern.contrib.non_interactive_publishing_workflow._run")
+        run = mocker.patch("lantern.contrib.non_interactive_publishing_workflow._run", return_value=_outputs)
 
-        entrypoint(args)
+        result = entrypoint(_args)
 
         run.assert_called_once()
         assert capsys.readouterr().out == "Script exiting normally.\n"
+        assert isinstance(result, Outputs)
